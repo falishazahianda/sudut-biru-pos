@@ -49,6 +49,7 @@
     $("stock-breakdown").textContent = `${data.summary.tersedia} tersedia · ${data.summary.menipis} menipis · ${data.summary.habis} habis`;
     const cup = data.items.find(item => /\bcup\b/i.test(item.nama_item));
     $("cup-qty").textContent = cup ? num(cup.stok) + " " + unit(cup) : "—";
+    $("cup-qty").className = cup ? status(cup)[1] : "";
     $("cup-note").textContent = cup ? cup.nama_item + " · " + status(cup)[0] + " · Minimum " + num(cup.minimum_stok) + " " + unit(cup) : "Item belum ditemukan.";
 
     const critical = findCriticalIngredient(data.items);
