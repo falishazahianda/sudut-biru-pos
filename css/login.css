@@ -37,17 +37,6 @@
 .login-page .login-subtitle { margin-bottom: 24px; color: var(--login-muted); font-size: 14px; }
 
 /* Pilihan Kasir / Admin */
-.login-page .role-fieldset { margin: 0 0 28px; padding: 0; border: 0; }
-.login-page .role-fieldset legend { float: none; margin-bottom: 12px; font-size: 12px; color: var(--login-muted); }
-.login-page .role-fieldset .flex-fill { flex: 1 1 0 !important; min-width: 0; }
-.login-page .role-button {
-  display: flex; align-items: center; justify-content: center;
-  min-height: 44px; border: 1px solid #e2e8f0; border-radius: 8px;
-  color: var(--login-muted); background: #fff; font-size: 14px; font-weight: 600;
-}
-.login-page .role-button:hover { color: var(--login-blue); border-color: var(--login-blue); background: #eff6ff; }
-.login-page .btn-check:checked + .role-button { color: #fff; background: var(--login-blue); border-color: var(--login-blue); }
-.login-page .btn-check:focus-visible + .role-button { outline: 3px solid #93c5fd; outline-offset: 3px; }
 
 /* Input username dan password */
 .login-page .login-field { margin-bottom: 24px; }

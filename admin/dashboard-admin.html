@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../css/admin.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
   <script src="../js/config.js?v=pos-ui-2" defer></script>
-  <script src="../js/admin/admin-dashboard.js?v=pos-ui-2" defer></script>
+  <script src="../js/admin/admin-dashboard.js?v=laporan2" defer></script>
 </head>
 <body class="admin-page">
   <div id="session-panel" class="container py-5">
@@ -30,7 +30,7 @@
         <a class="nav-item active" href="dashboard-admin.html" aria-current="page"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>Dashboard</a>
         <a class="nav-item" data-pending="Master menu" href="master-menu.html"><i class="fa-regular fa-rectangle-list" aria-hidden="true"></i>Master menu</a>
         <a class="nav-item" data-pending="Stok & restock" href="stok-restock.html"><i class="fa-solid fa-cube" aria-hidden="true"></i>Stok & restock</a>
-        <a class="nav-item" data-pending="Laporan" href="laporan.html"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Laporan</a>
+        <a class="nav-item" href="laporan.html"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Laporan</a>
         <a class="nav-item" data-pending="Kelola staf" href="kelola-staf.html"><i class="fa-solid fa-users" aria-hidden="true"></i>Kelola staf</a>
       </nav>
       <div class="sidebar-bottom">
@@ -91,7 +91,10 @@
         <section class="dashboard-card cashier-panel" aria-labelledby="cashier-title">
           <div class="section-heading">
             <div><h2 id="cashier-title">Laporan per kasir</h2><p id="cashier-subtitle">Ringkasan performa shift & metode pembayaran</p></div>
-            <span id="active-cashiers" class="access-badge">Kasir aktif: —</span>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <span id="active-cashiers" class="access-badge">— kasir aktif</span>
+              <a href="laporan.html" class="small fw-semibold text-decoration-none">Lihat laporan <span aria-hidden="true">→</span></a>
+            </div>
           </div>
           <div class="table-responsive" tabindex="0" role="region" aria-label="Tabel laporan kasir">
             <table class="table align-middle mb-0">

@@ -2,7 +2,6 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const ZONE = "Asia/Jakarta", POLL = 5000;
-  // Dashboard backend: transaksi lunas dan waktu WIB.
   const DASHBOARD_ENDPOINT = "/dashboard/index.php";
   const dateFormat = options => new Intl.DateTimeFormat("id-ID", { timeZone: ZONE, ...options });
   const longDate = dateFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -37,7 +36,7 @@
   function emptyData(message = "Data belum tersedia.") {
     state.last = null;
     ["revenue", "orders", "best-menu", "revenue-change", "orders-change", "best-menu-qty"].forEach(id => { $(id).textContent = "—"; });
-    $("active-cashiers").textContent = "Kasir aktif: —";
+    $("active-cashiers").textContent = "— kasir aktif";
     $("popular-list").replaceChildren(Object.assign(document.createElement("li"), { className: "empty-state", textContent: message }));
     const row = $("cashier-rows"); row.replaceChildren();
     const cell = row.insertRow().insertCell(); cell.colSpan = 6; cell.className = "empty-state"; cell.textContent = message;
@@ -107,7 +106,7 @@
       title.textContent = menu.name; note.textContent = `${number(menu.qty)} item · ${money(menu.revenue)}`;
       info.append(title, note); li.append(rank, info); $("popular-list").append(li);
     });
-    $("active-cashiers").textContent = `${number(data.active_cashiers)} kasir aktif sekarang`;
+    $("active-cashiers").textContent = `${number(data.active_cashiers)} kasir aktif`;
     $("cashier-rows").replaceChildren();
     if (!data.cashiers.length) { const cell = $("cashier-rows").insertRow().insertCell(); cell.colSpan = 6; cell.textContent = "Belum ada transaksi lunas pada tanggal ini."; cell.className = "empty-state"; }
     data.cashiers.forEach(cashier => {

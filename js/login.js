@@ -10,19 +10,6 @@ if (formLogin) {
   const tombolMata = document.getElementById("toggle-password");
   const ikonMata = document.getElementById("password-icon");
 
-  function perbaruiPeran() {
-    const peran = formLogin.querySelector('input[name="role"]:checked').value;
-    tombolMasuk.textContent = `Masuk sebagai ${peran}`;
-  }
-
-  formLogin.querySelectorAll('input[name="role"]').forEach(input => {
-    input.addEventListener("change", () => {
-      perbaruiPeran();
-      pesan.textContent = "";
-    });
-  });
-  perbaruiPeran();
-
   tombolMata.addEventListener("click", () => {
     const tampilkan = password.type === "password";
     password.type = tampilkan ? "text" : "password";
@@ -47,7 +34,6 @@ if (formLogin) {
     return;
   }
 
-  const peran = formLogin.querySelector('input[name="role"]:checked').value;
   tombolMasuk.disabled = true;
   tombolMasuk.textContent = "Memproses...";
   pesan.textContent = "";
@@ -62,8 +48,7 @@ if (formLogin) {
       credentials: "include",
       body: JSON.stringify({
         username: username.value.trim(),
-        password: password.value,
-        role: peran
+        password: password.value
       })
     });
 
@@ -83,19 +68,20 @@ if (formLogin) {
 
     const wajibGanti = [true, 1, "1"].includes(akun.must_change_password);
     password.value = "";
-    window.location.replace(new URL(wajibGanti ? "ganti-sandi-awal.html" : "loading.html", LOGIN_BASE).href);
+    const tujuan = wajibGanti ? "ganti-sandi-awal.html" : "loading.html";
+    window.location.replace(new URL(tujuan, LOGIN_BASE).href);
   } catch (error) {
     pesan.textContent = error.name === "AbortError" ? "Server belum merespons. Coba lagi." : "Tidak dapat memproses respons server. Pastikan backend aktif dan coba lagi.";
   } finally {
     clearTimeout(timeout);
     tombolMasuk.disabled = false;
-    perbaruiPeran();
+    tombolMasuk.textContent = "Masuk";
   }
 });
 
 }
 
-// Pemulihan dan reset memakai endpoint backend, bukan simulasi.
+// Pemulihan dan reset memakai endpoint backend
 async function authRequest(path, body) {
   const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),15000);
   try {

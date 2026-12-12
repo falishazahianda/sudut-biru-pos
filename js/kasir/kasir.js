@@ -44,9 +44,25 @@
     if(!list.length)grid.append(node('p','Tidak ada menu yang cocok.','catalog-empty'));
     list.forEach(m=>{const col=node('div',undefined,'col'),article=node('article',undefined,'menu-card');const available=flag(m.available)&&flag(m.is_active);
       article.classList.toggle('stock-unavailable',menusFresh&&!available);
-      article.append(node('span',!menusFresh?'Stok belum terverifikasi':!available?'Stok/SOP habis':m.status_bahan==='modifier_required'?'Atur gula/es':m.kategori==='Bakery'&&Number.isFinite(Number(m.max_qty))?`${m.max_qty} pcs`:'Tersedia','status-badge '+(available?'ok':'out')));
-      const localPhotos={'BR-001':'capuccino.png','BR-002':'americano.png','BR-003':'cafe-latte.png','BR-004':'matcha.png','BR-005':'croisant.png','BR-006':'chocolate.png'};const fallback=localPhotos[m.kode_menu]?'../assets/img/'+localPhotos[m.kode_menu]:'';const url=POS.imageURL(m.foto)||fallback;if(url){const img=node('img');img.src=url;img.alt=m.nama_menu;img.loading='lazy';img.onerror=()=>{if(fallback&&!img.src.endsWith('/'+localPhotos[m.kode_menu])){img.src=fallback;}else img.replaceWith(node('div','Tanpa foto','menu-placeholder'));};article.append(img);}else article.append(node('div','Tanpa foto','menu-placeholder'));
-      const body=node('div',undefined,'menu-card-body');body.append(node('h3',m.nama_menu,'menu-name'),node('p',m.kategori+(menusFresh?(available?(m.kategori==='Bakery'?' · Stok '+m.max_qty+' pcs':m.status_bahan==='modifier_required'?' · Atur gula/es':' · Bahan siap'):' · Stok/SOP tidak tersedia'):''),'menu-meta'));
+      const photoURL = POS.imageURL(m.foto);
+      const placeholder = () => node('div', 'Tanpa foto', 'menu-placeholder');
+      if (photoURL) {
+        const img = node('img');
+        img.alt = m.nama_menu;
+        img.loading = 'lazy';
+        img.addEventListener('error', () => img.replaceWith(placeholder()), { once: true });
+        img.src = photoURL;
+        article.append(img);
+      } else {
+        article.append(placeholder());
+      }
+      const body = node('div', undefined, 'menu-card-body');
+      let detail = m.kategori;
+      if (menusFresh && available) {
+        if (m.kategori === 'Bakery') detail += ' · Stok ' + m.max_qty + ' pcs';
+        else if (m.status_bahan === 'modifier_required') detail += ' · Atur gula/es';
+      }
+      body.append(node('h3', m.nama_menu, 'menu-name'), node('p', detail, 'menu-meta'));
       const foot=node('div',undefined,'menu-foot'),add=node('button','+','btn-add');add.type='button';add.setAttribute('aria-label','Tambah '+m.nama_menu);add.dataset.unavailable=String(!available);add.onclick=()=>addMenu(m);
       foot.append(node('span',money(m.harga),'menu-price'),add);body.append(foot);article.append(body);col.append(article);grid.append(col);
     });buttons();
@@ -209,7 +225,9 @@
     card.append(node('p',`${t.metode_bayar} · LUNAS | Pajak sudah termasuk harga`,'sb-receipt-status'),node('p','Terima kasih telah singgah.','sb-receipt-thanks'),node('p','Temukan Sudut Tenangmu','sb-receipt-address'));target.replaceChildren(card);return logo;
   }
   async function printStyledReceipt(t){if(t.status!=='lunas'||!flag(t.can_print_receipt))return;const area=$('print-receipt');const logo=renderReceipt(t,area);try{await logo.decode();}catch{}document.body.classList.add('printing-receipt');area.hidden=false;try{window.print();}finally{area.hidden=true;document.body.classList.remove('printing-receipt');}}
-  function showReceipt(t){if(t.status!=='lunas')throw new Error('Struk hanya tersedia untuk transaksi lunas.');if(uncertainCheckout){cart=[];total=0;renderCart();uncertainCheckout=false;}mode='receipt';showDialog(`Pembayaran ${t.metode_bayar==='QRIS'?'QRIS':'tunai'} berhasil`,flag(t.can_print_receipt)?'Cetak struk':null,()=>printStyledReceipt(t),'+ Pesanan baru');dialog.classList.add('receipt-dialog');content.append(node('p','Transaksi tersimpan. Struk siap dicetak.','sb-receipt-sub'));const wrap=node('div');content.append(wrap);renderReceipt(t,wrap);}
+  function showReceipt(t){if(t.status!=='lunas')throw new Error('Struk hanya tersedia untuk transaksi lunas.');if(uncertainCheckout){cart=[];total=0;renderCart();uncertainCheckout=false;}mode='receipt';showDialog(`Pembayaran ${t.metode_bayar==='QRIS'?'QRIS':'tunai'} berhasil`,flag(t.can_print_receipt)?'Cetak struk':null,()=>printStyledReceipt(t),'+ Pesanan baru');dialog.classList.add('receipt-dialog');
+  const tutupStruk = document.createElement('button');tutupStruk.type='button';tutupStruk.className='sb-receipt-close';tutupStruk.textContent='×';tutupStruk.setAttribute('aria-label','Tutup struk');tutupStruk.onclick=()=>{if(!busy)dialog.close();};content.append(tutupStruk);
+  content.append(node('p','Transaksi tersimpan. Struk siap dicetak.','sb-receipt-sub'));const wrap=node('div');content.append(wrap);renderReceipt(t,wrap);}
   $('cariMenu').oninput=renderMenus;document.querySelector('.search-clear').onclick=()=>{$('cariMenu').value='';renderMenus();};
   document.querySelectorAll('.filter-btn').forEach(b=>b.onclick=()=>{category=b.dataset.kategori;document.querySelectorAll('.filter-btn').forEach(x=>x.classList.toggle('active',x===b));renderMenus();});
   $('refresh-pos').onclick=refresh;document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden)refresh();});

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/login.css">
   <script src="js/config.js?v=full-20261208" defer></script>
-  <script src="js/login.js?v=full-20261208" defer></script>
+  <script src="js/login.js?v=auto-role" defer></script>
 </head>
 
 <body class="login-page">
@@ -45,21 +45,6 @@
             <p class="login-subtitle"> Masuk ke ruang kerja Sudut Biru. </p>
 
             <form id="form-login" method="post">
-              <fieldset class="role-fieldset">
-                <legend>Pilih akses</legend>
-                <div class="d-flex gap-3">
-                  <div class="flex-fill">
-                    <input class="btn-check" type="radio" name="role" id="role-kasir" value="kasir" checked>
-                    <label class="btn role-button w-100" for="role-kasir">Kasir </label>
-                  </div>
-
-                  <div class="flex-fill">
-                    <input class="btn-check" type="radio" name="role" id="role-admin" value="admin">
-                    <label class="btn role-button w-100" for="role-admin"> Admin </label>
-                  </div>
-                </div>
-              </fieldset>
-
               <div class="login-field">
                 <label for="username" class="form-label"> Nama pengguna </label>
                 <input type="text" class="form-control" id="username" name="username" placeholder="Contoh: Kasir01" autocomplete="username" autocapitalize="none" spellcheck="false" required>
@@ -83,7 +68,7 @@
                 </div>
                 <a href="lupa-sandi.html" class="btn btn-link forgot-button p-0">Lupa Kata Sandi?</a>
               </div>
-              <button type="submit" class="btn btn-primary login-submit w-100" id="login-button">Masuk sebagai kasir</button>
+              <button type="submit" class="btn btn-primary login-submit w-100" id="login-button">Masuk</button>
               <p id="login-message" class="login-message mb-0" role="status" aria-live="polite"></p>
             </form>
           </div>
