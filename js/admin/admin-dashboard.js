@@ -118,6 +118,7 @@
     const labels = data.trend.map(item => dateFormat({ day: "numeric", month: "short" }).format(parseDay(item.date)));
     data.trend.forEach((item, i) => $("chart-values").append(Object.assign(document.createElement("li"), { textContent: `${labels[i]}: ${money(item.revenue)}` })));
     if (typeof Chart === "undefined") { $("chart-message").hidden = false; $("chart-message").textContent = "Grafik belum dapat dimuat. Angka tersedia di bawah."; return; }
+    $("chart-values").classList.toggle("visually-hidden", typeof Chart !== "undefined");
     $("chart-message").hidden = true;
     const values = data.trend.map(item => item.revenue);
     if (state.chart) { state.chart.data.labels = labels; state.chart.data.datasets[0].data = values; state.chart.update("none"); return; }
