@@ -1,56 +1,43 @@
 
 <?php
+require_once __DIR__ . "/../../bootstrap.php";
 
-require_once __DIR__ . '/../../bootstrap.php';
-
-requireMethod('GET');
+requireMethod("GET");
 
 $user = requireLogin();
 
-$userId = (int) $user['id'];
-$role = $user['role'];
+$userId = (int) $user["id"];
+$role = $user["role"];
 
 // =====================================================
 // 1. VALIDASI ROLE
 // =====================================================
 
-if (!in_array($role, ['admin', 'kasir'], true)) {
-    sendResponse(
-        403,
-        'error',
-        'Anda tidak memiliki hak akses.'
-    );
+if (!in_array($role, ["admin", "kasir"], true)) {
+    sendResponse(403, "error", "Anda tidak memiliki hak akses.");
 }
 
 // =====================================================
 // 2. AMBIL QUERY PARAMETERS
 // =====================================================
 
-$search = trim($_GET['search'] ?? '');
-$dateFrom = trim($_GET['date_from'] ?? '');
-$dateTo = trim($_GET['date_to'] ?? '');
-$status = trim($_GET['status'] ?? '');
-$metodeBayar = trim($_GET['metode_bayar'] ?? '');
-$staffId = $_GET['staff_id'] ?? '';
+$search = trim($_GET["search"] ?? "");
+$dateFrom = trim($_GET["date_from"] ?? "");
+$dateTo = trim($_GET["date_to"] ?? "");
+$status = trim($_GET["status"] ?? "");
+$metodeBayar = trim($_GET["metode_bayar"] ?? "");
+$staffId = $_GET["staff_id"] ?? "";
 
-$page = filter_var(
-    $_GET['page'] ?? 1,
-    FILTER_VALIDATE_INT,
-    ['options' => ['min_range' => 1]]
-);
+$page = filter_var($_GET["page"] ?? 1, FILTER_VALIDATE_INT, [
+    "options" => ["min_range" => 1],
+]);
 
-$perPage = filter_var(
-    $_GET['per_page'] ?? 10,
-    FILTER_VALIDATE_INT,
-    ['options' => ['min_range' => 1, 'max_range' => 100]]
-);
+$perPage = filter_var($_GET["per_page"] ?? 10, FILTER_VALIDATE_INT, [
+    "options" => ["min_range" => 1, "max_range" => 100],
+]);
 
 if ($page === false || $perPage === false) {
-    sendResponse(
-        422,
-        'error',
-        'Parameter pagination tidak valid.'
-    );
+    sendResponse(422, "error", "Parameter pagination tidak valid.");
 }
 
 $offset = ($page - 1) * $perPage;
@@ -59,38 +46,29 @@ $offset = ($page - 1) * $perPage;
 // 3. VALIDASI FILTER TANGGAL
 // =====================================================
 
-foreach ([
-    'date_from' => $dateFrom,
-    'date_to' => $dateTo
-] as $field => $value) {
-
-    if ($value === '') {
+foreach (
+    [
+        "date_from" => $dateFrom,
+        "date_to" => $dateTo,
+    ]
+    as $field => $value
+) {
+    if ($value === "") {
         continue;
     }
 
-    $date = DateTimeImmutable::createFromFormat(
-        '!Y-m-d',
-        $value
-    );
+    $date = DateTimeImmutable::createFromFormat("!Y-m-d", $value);
 
-    if (!$date || $date->format('Y-m-d') !== $value) {
-        sendResponse(
-            422,
-            'error',
-            "Format {$field} harus YYYY-MM-DD."
-        );
+    if (!$date || $date->format("Y-m-d") !== $value) {
+        sendResponse(422, "error", "Format {$field} harus YYYY-MM-DD.");
     }
 }
 
-if (
-    $dateFrom !== '' &&
-    $dateTo !== '' &&
-    $dateFrom > $dateTo
-) {
+if ($dateFrom !== "" && $dateTo !== "" && $dateFrom > $dateTo) {
     sendResponse(
         422,
-        'error',
-        'Tanggal mulai tidak boleh melebihi tanggal akhir.'
+        "error",
+        "Tanggal mulai tidak boleh melebihi tanggal akhir.",
     );
 }
 
@@ -98,34 +76,16 @@ if (
 // 4. VALIDASI FILTER STATUS DAN PEMBAYARAN
 // =====================================================
 
-$allowedStatuses = [
-    'menunggu_pembayaran',
-    'lunas',
-    'batal'
-];
+$allowedStatuses = ["menunggu_pembayaran", "lunas", "batal"];
 
-if (
-    $status !== '' &&
-    !in_array($status, $allowedStatuses, true)
-) {
-    sendResponse(
-        422,
-        'error',
-        'Status transaksi tidak valid.'
-    );
+if ($status !== "" && !in_array($status, $allowedStatuses, true)) {
+    sendResponse(422, "error", "Status transaksi tidak valid.");
 }
 
-$allowedPayments = ['Tunai', 'QRIS'];
+$allowedPayments = ["Tunai", "QRIS"];
 
-if (
-    $metodeBayar !== '' &&
-    !in_array($metodeBayar, $allowedPayments, true)
-) {
-    sendResponse(
-        422,
-        'error',
-        'Metode pembayaran tidak valid.'
-    );
+if ($metodeBayar !== "" && !in_array($metodeBayar, $allowedPayments, true)) {
+    sendResponse(422, "error", "Metode pembayaran tidak valid.");
 }
 
 // =====================================================
@@ -136,15 +96,14 @@ $conditions = [];
 $params = [];
 
 // Pencarian nomor pesanan, nama kasir, atau Staff ID
-if ($search !== '') {
-
+if ($search !== "") {
     $conditions[] = "(
         t.no_pesanan LIKE ?
         OR t.cashier_name LIKE ?
         OR u.username LIKE ?
     )";
 
-    $keyword = '%' . $search . '%';
+    $keyword = "%" . $search . "%";
 
     $params[] = $keyword;
     $params[] = $keyword;
@@ -152,35 +111,29 @@ if ($search !== '') {
 }
 
 // Filter tanggal awal
-if ($dateFrom !== '') {
-
-    $conditions[] = 't.created_at >= ?';
-    $params[] = $dateFrom . ' 00:00:00';
+if ($dateFrom !== "") {
+    $conditions[] = "t.created_at >= ?";
+    $params[] = $dateFrom . " 00:00:00";
 }
 
 // Filter tanggal akhir
-if ($dateTo !== '') {
-
+if ($dateTo !== "") {
     $endDate = new DateTimeImmutable($dateTo);
 
-    $conditions[] = 't.created_at < ?';
+    $conditions[] = "t.created_at < ?";
 
-    $params[] = $endDate
-        ->modify('+1 day')
-        ->format('Y-m-d') . ' 00:00:00';
+    $params[] = $endDate->modify("+1 day")->format("Y-m-d") . " 00:00:00";
 }
 
 // Filter status
-if ($status !== '') {
-
-    $conditions[] = 't.status = ?';
+if ($status !== "") {
+    $conditions[] = "t.status = ?";
     $params[] = $status;
 }
 
 // Filter metode pembayaran
-if ($metodeBayar !== '') {
-
-    $conditions[] = 't.metode_bayar = ?';
+if ($metodeBayar !== "") {
+    $conditions[] = "t.metode_bayar = ?";
     $params[] = $metodeBayar;
 }
 
@@ -188,31 +141,22 @@ if ($metodeBayar !== '') {
 // 6. HAK AKSES BERDASARKAN ROLE
 // =====================================================
 
-if ($role === 'kasir') {
-
+if ($role === "kasir") {
     // Kasir hanya dapat melihat transaksi miliknya.
     // Berlaku untuk seluruh shift, termasuk shift lama.
 
-    $conditions[] = 't.user_id = ?';
+    $conditions[] = "t.user_id = ?";
     $params[] = $userId;
-
-} elseif ($role === 'admin' && $staffId !== '') {
-
-    $validatedStaffId = filter_var(
-        $staffId,
-        FILTER_VALIDATE_INT,
-        ['options' => ['min_range' => 1]]
-    );
+} elseif ($role === "admin" && $staffId !== "") {
+    $validatedStaffId = filter_var($staffId, FILTER_VALIDATE_INT, [
+        "options" => ["min_range" => 1],
+    ]);
 
     if ($validatedStaffId === false) {
-        sendResponse(
-            422,
-            'error',
-            'Staff ID tidak valid.'
-        );
+        sendResponse(422, "error", "Staff ID tidak valid.");
     }
 
-    $conditions[] = 't.user_id = ?';
+    $conditions[] = "t.user_id = ?";
     $params[] = $validatedStaffId;
 }
 
@@ -220,10 +164,10 @@ if ($role === 'kasir') {
 // 7. SUSUN WHERE CLAUSE
 // =====================================================
 
-$whereSql = '';
+$whereSql = "";
 
 if (!empty($conditions)) {
-    $whereSql = 'WHERE ' . implode(' AND ', $conditions);
+    $whereSql = "WHERE " . implode(" AND ", $conditions);
 }
 
 // =====================================================
@@ -231,7 +175,6 @@ if (!empty($conditions)) {
 // =====================================================
 
 try {
-
     // Hitung total data sebelum pagination
 
     $countSql = "
@@ -290,31 +233,29 @@ try {
     $transactions = [];
 
     foreach ($rows as $row) {
-
         $transactions[] = [
-            'id' => (int) $row['id'],
+            "id" => (int) $row["id"],
 
-            'no_pesanan' => $row['no_pesanan'],
+            "no_pesanan" => $row["no_pesanan"],
 
-            'tanggal' => $row['created_at'],
+            "tanggal" => $row["created_at"],
 
-            'cashier' => [
-                'id' => (int) $row['user_id'],
-                'username' => $row['username'],
-                'name' => $row['cashier_name']
+            "cashier" => [
+                "id" => (int) $row["user_id"],
+                "username" => $row["username"],
+                "name" => $row["cashier_name"],
             ],
 
-            'shift_id' => $row['shift_id'] !== null
-                ? (int) $row['shift_id']
-                : null,
+            "shift_id" =>
+                $row["shift_id"] !== null ? (int) $row["shift_id"] : null,
 
-            'total_harga' => (int) $row['total_harga'],
+            "total_harga" => (int) $row["total_harga"],
 
-            'metode_bayar' => $row['metode_bayar'],
+            "metode_bayar" => $row["metode_bayar"],
 
-            'status' => $row['status'],
+            "status" => $row["status"],
 
-            'paid_at' => $row['paid_at']
+            "paid_at" => $row["paid_at"],
         ];
     }
 
@@ -322,31 +263,23 @@ try {
     // 10. RESPONSE
     // =================================================
 
-    sendResponse(
-        200,
-        'success',
-        'Riwayat transaksi berhasil diambil.',
-        [
-            'pagination' => [
-                'total' => $total,
-                'page' => (int) $page,
-                'per_page' => (int) $perPage,
-                'total_pages' => (int) ceil($total / $perPage)
-            ],
+    sendResponse(200, "success", "Riwayat transaksi berhasil diambil.", [
+        "pagination" => [
+            "total" => $total,
+            "page" => (int) $page,
+            "per_page" => (int) $perPage,
+            "total_pages" => (int) ceil($total / $perPage),
+        ],
 
-            'transactions' => $transactions
-        ]
-    );
-
+        "transactions" => $transactions,
+    ]);
 } catch (Throwable $e) {
-
-    error_log(
-        'Get transaction history failed: ' . $e->getMessage()
-    );
+    error_log("Get transaction history failed: " . $e->getMessage());
 
     sendResponse(
         500,
-        'error',
-        'Terjadi kesalahan saat mengambil riwayat transaksi.'
+        "error",
+        "Terjadi kesalahan saat mengambil riwayat transaksi.",
     );
 }
+

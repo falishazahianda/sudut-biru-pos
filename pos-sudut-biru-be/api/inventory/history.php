@@ -1,42 +1,31 @@
 
 <?php
+require_once __DIR__ . "/../../bootstrap.php";
 
-require_once __DIR__ . '/../../bootstrap.php';
-
-requireMethod('GET');
+requireMethod("GET");
 
 requireAdmin();
 
 // 1. Ambil query parameter
-$inventoryItemId = $_GET['inventory_item_id'] ?? '';
-$search = $_GET['search'] ?? '';
-$type = $_GET['tipe_perubahan'] ?? '';
-if (!in_array($type, ['', 'restock', 'penjualan', 'penyesuaian'], true)) {
-    sendResponse(422, 'error', 'Tipe perubahan tidak valid.');
+$inventoryItemId = $_GET["inventory_item_id"] ?? "";
+$search = $_GET["search"] ?? "";
+$type = $_GET["tipe_perubahan"] ?? "";
+if (!in_array($type, ["", "restock", "penjualan", "penyesuaian"], true)) {
+    sendResponse(422, "error", "Tipe perubahan tidak valid.");
 }
 
 // 2. Validasi parameter
-if (
-    !is_string($inventoryItemId) ||
-    !is_string($search)
-) {
-    sendResponse(422, 'error', 'Parameter tidak valid.');
+if (!is_string($inventoryItemId) || !is_string($search)) {
+    sendResponse(422, "error", "Parameter tidak valid.");
 }
 
-if ($inventoryItemId !== '') {
-
-    $inventoryItemId = filter_var(
-        $inventoryItemId,
-        FILTER_VALIDATE_INT,
-        ['options' => ['min_range' => 1]]
-    );
+if ($inventoryItemId !== "") {
+    $inventoryItemId = filter_var($inventoryItemId, FILTER_VALIDATE_INT, [
+        "options" => ["min_range" => 1],
+    ]);
 
     if ($inventoryItemId === false) {
-        sendResponse(
-            422,
-            'error',
-            'ID inventory tidak valid.'
-        );
+        sendResponse(422, "error", "ID inventory tidak valid.");
     }
 }
 
@@ -72,20 +61,19 @@ $sql = "
 ";
 
 $params = [];
-if ($type !== '') {
-    $sql .= ' AND sm.tipe_perubahan = ?';
+if ($type !== "") {
+    $sql .= " AND sm.tipe_perubahan = ?";
     $params[] = $type;
 }
 
 // Filter berdasarkan bahan
-if ($inventoryItemId !== '') {
+if ($inventoryItemId !== "") {
     $sql .= " AND sm.inventory_item_id = ?";
     $params[] = $inventoryItemId;
 }
 
 // Pencarian berdasarkan nama bahan atau nomor pesanan
-if (trim($search) !== '') {
-
+if (trim($search) !== "") {
     $sql .= "
         AND (
             i.nama_item LIKE ?
@@ -93,7 +81,7 @@ if (trim($search) !== '') {
         )
     ";
 
-    $keyword = '%' . trim($search) . '%';
+    $keyword = "%" . trim($search) . "%";
 
     $params[] = $keyword;
     $params[] = $keyword;
@@ -111,57 +99,44 @@ $result = [];
 
 // 5. Format response
 foreach ($movements as $movement) {
+    $jumlahPerubahan = (float) $movement["jumlah_perubahan"];
 
-    $jumlahPerubahan =
-        (float) $movement['jumlah_perubahan'];
-
-    $stokAkhir =
-        (float) $movement['stok_akhir'];
+    $stokAkhir = (float) $movement["stok_akhir"];
 
     $result[] = [
-        'id' => (int) $movement['id'],
+        "id" => (int) $movement["id"],
 
-        'inventory_item_id' =>
-            (int) $movement['inventory_item_id'],
+        "inventory_item_id" => (int) $movement["inventory_item_id"],
 
-        'nama_item' => $movement['nama_item'],
-        'satuan' => $movement['satuan'],
+        "nama_item" => $movement["nama_item"],
+        "satuan" => $movement["satuan"],
 
-        'user_id' => (int) $movement['user_id'],
-        'nama_staf' => $movement['nama_staf'],
+        "user_id" => (int) $movement["user_id"],
+        "nama_staf" => $movement["nama_staf"],
 
-        'transaction_id' =>
-            $movement['transaction_id'] !== null
-                ? (int) $movement['transaction_id']
+        "transaction_id" =>
+            $movement["transaction_id"] !== null
+                ? (int) $movement["transaction_id"]
                 : null,
 
-        'no_pesanan' => $movement['no_pesanan'],
+        "no_pesanan" => $movement["no_pesanan"],
 
-        'tipe_perubahan' =>
-            $movement['tipe_perubahan'],
+        "tipe_perubahan" => $movement["tipe_perubahan"],
 
-        'stok_awal' => round(
-            $stokAkhir - $jumlahPerubahan,
-            3
-        ),
+        "stok_awal" => round($stokAkhir - $jumlahPerubahan, 3),
 
-        'jumlah_perubahan' => $jumlahPerubahan,
-        'stok_akhir' => $stokAkhir,
+        "jumlah_perubahan" => $jumlahPerubahan,
+        "stok_akhir" => $stokAkhir,
 
-        'supplier' => $movement['supplier'],
-        'keterangan' => $movement['keterangan'],
-        'created_at' => $movement['created_at']
+        "supplier" => $movement["supplier"],
+        "keterangan" => $movement["keterangan"],
+        "created_at" => $movement["created_at"],
     ];
 }
 
 // 6. Response
-sendResponse(
-    200,
-    'success',
-    'Riwayat pergerakan stok berhasil diambil.',
-    [
-        'movements' => $result,
-        'total' => count($result)
-    ]
-);
+sendResponse(200, "success", "Riwayat pergerakan stok berhasil diambil.", [
+    "movements" => $result,
+    "total" => count($result),
+]);
 

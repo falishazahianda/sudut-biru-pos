@@ -1,16 +1,15 @@
 
 <?php
+require_once __DIR__ . "/../../bootstrap.php";
+require_once __DIR__ . "/../../helpers/inventory.php";
 
-require_once __DIR__ . '/../../bootstrap.php';
-require_once __DIR__ . '/../../helpers/inventory.php';
-
-requireMethod('POST');
+requireMethod("POST");
 
 $user = requireCashier();
 
 requireCsrf();
 
-$userId = (int) $user['id'];
+$userId = (int) $user["id"];
 $data = getRequestData();
 
 // =====================================================
@@ -18,17 +17,13 @@ $data = getRequestData();
 // =====================================================
 
 $transactionId = filter_var(
-    $data['transaction_id'] ?? null,
+    $data["transaction_id"] ?? null,
     FILTER_VALIDATE_INT,
-    ['options' => ['min_range' => 1]]
+    ["options" => ["min_range" => 1]],
 );
 
 if ($transactionId === false) {
-    sendResponse(
-        422,
-        'error',
-        'ID transaksi tidak valid.'
-    );
+    sendResponse(422, "error", "ID transaksi tidak valid.");
 }
 
 // =====================================================
@@ -36,7 +31,6 @@ if ($transactionId === false) {
 // =====================================================
 
 try {
-
     $pdo->beginTransaction();
 
     // Lock dan validasi akun kasir
@@ -60,18 +54,13 @@ try {
 
     if (
         !$cashier ||
-        !(bool) $cashier['is_active'] ||
-        $cashier['role'] !== 'kasir' ||
-        (int) $cashier['session_version'] !==
-            (int) $user['session_version']
+        !(bool) $cashier["is_active"] ||
+        $cashier["role"] !== "kasir" ||
+        (int) $cashier["session_version"] !== (int) $user["session_version"]
     ) {
         $pdo->rollBack();
 
-        sendResponse(
-            401,
-            'error',
-            'Session kasir tidak valid.'
-        );
+        sendResponse(401, "error", "Session kasir tidak valid.");
     }
 
     // =================================================
@@ -87,25 +76,17 @@ try {
         FOR UPDATE
     ");
 
-    $stmt->execute([
-        $cashier['shift_id'],
-        $userId
-    ]);
+    $stmt->execute([$cashier["shift_id"], $userId]);
 
     $shift = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$shift) {
-
         $pdo->rollBack();
 
-        sendResponse(
-            409,
-            'error',
-            'Anda tidak memiliki shift aktif.'
-        );
+        sendResponse(409, "error", "Anda tidak memiliki shift aktif.");
     }
 
-    $shiftId = (int) $shift['id'];
+    $shiftId = (int) $shift["id"];
 
     // =================================================
     // 4. LOCK TRANSAKSI
@@ -120,122 +101,90 @@ try {
         FOR UPDATE
     ");
 
-    $stmt->execute([
-        $transactionId,
-        $userId,
-        $shiftId
-    ]);
+    $stmt->execute([$transactionId, $userId, $shiftId]);
 
     $transaction = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$transaction) {
-
         $pdo->rollBack();
 
         sendResponse(
             404,
-            'error',
-            'Transaksi tidak ditemukan pada shift Anda.'
+            "error",
+            "Transaksi tidak ditemukan pada shift Anda.",
         );
     }
 
     // Proteksi double payment
-    if ($transaction['status'] === 'lunas') {
-
+    if ($transaction["status"] === "lunas") {
         $pdo->rollBack();
 
-        sendResponse(
-            200,
-            'success',
-            'Transaksi sudah lunas.',
-            [
-                'transaction' => [
-                    'id' => $transactionId,
-                    'no_pesanan' =>
-                        $transaction['no_pesanan'],
-                    'total_harga' =>
-                        (int) $transaction['total_harga'],
-                    'metode_bayar' =>
-                        $transaction['metode_bayar'],
-                    'uang_diterima' =>
-                        (int) $transaction['uang_diterima'],
-                    'kembalian' =>
-                        (int) $transaction['kembalian'],
-                    'status' => 'lunas',
-                    'paid_at' => $transaction['paid_at']
-                ],
-                'already_paid' => true
-            ]
-        );
+        sendResponse(200, "success", "Transaksi sudah lunas.", [
+            "transaction" => [
+                "id" => $transactionId,
+                "no_pesanan" => $transaction["no_pesanan"],
+                "total_harga" => (int) $transaction["total_harga"],
+                "metode_bayar" => $transaction["metode_bayar"],
+                "uang_diterima" => (int) $transaction["uang_diterima"],
+                "kembalian" => (int) $transaction["kembalian"],
+                "status" => "lunas",
+                "paid_at" => $transaction["paid_at"],
+            ],
+            "already_paid" => true,
+        ]);
     }
 
-    if (
-        $transaction['status'] !==
-        'menunggu_pembayaran'
-    ) {
+    if ($transaction["status"] !== "menunggu_pembayaran") {
         $pdo->rollBack();
 
-        sendResponse(
-            409,
-            'error',
-            'Transaksi tidak dapat dibayar.'
-        );
+        sendResponse(409, "error", "Transaksi tidak dapat dibayar.");
     }
 
     // =================================================
     // 5. VALIDASI PEMBAYARAN
     // =================================================
 
-    $totalHarga = (int) $transaction['total_harga'];
-    $metodeBayar = $transaction['metode_bayar'];
+    $totalHarga = (int) $transaction["total_harga"];
+    $metodeBayar = $transaction["metode_bayar"];
 
     $uangDiterima = 0;
     $kembalian = 0;
 
-    if ($metodeBayar === 'Tunai') {
-
+    if ($metodeBayar === "Tunai") {
         $uangDiterima = filter_var(
-            $data['uang_diterima'] ?? null,
+            $data["uang_diterima"] ?? null,
             FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]]
+            ["options" => ["min_range" => 1]],
         );
 
         if ($uangDiterima === false) {
             throw new InvalidArgumentException(
-                'Nominal uang diterima tidak valid.'
+                "Nominal uang diterima tidak valid.",
             );
         }
 
         if ($uangDiterima < $totalHarga) {
-
             $pdo->rollBack();
 
             sendResponse(
                 422,
-                'error',
-                'Uang diterima kurang dari total pembayaran.',
+                "error",
+                "Uang diterima kurang dari total pembayaran.",
                 [
-                    'total_harga' => $totalHarga,
-                    'uang_diterima' => $uangDiterima,
-                    'kekurangan' =>
-                        $totalHarga - $uangDiterima
-                ]
+                    "total_harga" => $totalHarga,
+                    "uang_diterima" => $uangDiterima,
+                    "kekurangan" => $totalHarga - $uangDiterima,
+                ],
             );
         }
 
         $kembalian = $uangDiterima - $totalHarga;
-
-    } elseif ($metodeBayar === 'QRIS') {
-
+    } elseif ($metodeBayar === "QRIS") {
         // QRIS simulasi, bukan payment gateway.
         $uangDiterima = $totalHarga;
         $kembalian = 0;
-
     } else {
-
-        throw new InvalidArgumentException(
-            'Metode pembayaran tidak valid.'
-        );
+        throw new InvalidArgumentException("Metode pembayaran tidak valid.");
     }
 
     // =================================================
@@ -262,9 +211,7 @@ try {
     $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     if (empty($items)) {
-        throw new RuntimeException(
-            'Detail transaksi tidak tersedia.'
-        );
+        throw new RuntimeException("Detail transaksi tidak tersedia.");
     }
 
     // =================================================
@@ -272,48 +219,29 @@ try {
     // =================================================
 
     try {
-
-        $requirements =
-            aggregateIngredientRequirements(
-                $pdo,
-                $items
-            );
-
+        $requirements = aggregateIngredientRequirements($pdo, $items);
     } catch (PDOException $e) {
-
         throw $e;
-
     } catch (RuntimeException $e) {
-
         $pdo->rollBack();
 
         sendResponse(
             409,
-            'error',
-            'Pesanan tidak dapat diproses: ' .
-                $e->getMessage()
+            "error",
+            "Pesanan tidak dapat diproses: " . $e->getMessage(),
         );
     }
 
     if (empty($requirements)) {
-
         $pdo->rollBack();
 
-        sendResponse(
-            409,
-            'error',
-            'Kebutuhan bahan tidak tersedia.'
-        );
+        sendResponse(409, "error", "Kebutuhan bahan tidak tersedia.");
     }
 
     // Urutkan ID bahan agar locking konsisten
-    usort(
-        $requirements,
-        function ($a, $b) {
-            return $a['inventory_item_id']
-                <=> $b['inventory_item_id'];
-        }
-    );
+    usort($requirements, function ($a, $b) {
+        return $a["inventory_item_id"] <=> $b["inventory_item_id"];
+    });
 
     // =================================================
     // 8. LOCK DAN VALIDASI STOK TERBARU
@@ -335,14 +263,9 @@ try {
     $stockUpdates = [];
 
     foreach ($requirements as $ingredient) {
+        $inventoryId = (int) $ingredient["inventory_item_id"];
 
-        $inventoryId =
-            (int) $ingredient['inventory_item_id'];
-
-        $required = round(
-            (float) $ingredient['jumlah_dibutuhkan'],
-            3
-        );
+        $required = round((float) $ingredient["jumlah_dibutuhkan"], 3);
 
         if ($required <= 0) {
             continue;
@@ -353,55 +276,45 @@ try {
         $stock = $stockStmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$stock) {
-            throw new RuntimeException(
-                'Data inventory tidak ditemukan.'
-            );
+            throw new RuntimeException("Data inventory tidak ditemukan.");
         }
 
         // Gunakan stok terbaru dari baris yang dikunci
-        $stokAwal = (float) $stock['stok'];
+        $stokAwal = (float) $stock["stok"];
 
-        if (
-            !(bool) $stock['is_active'] ||
-            $required > $stokAwal
-        ) {
+        if (!(bool) $stock["is_active"] || $required > $stokAwal) {
             $insufficientItems[] = [
-                'nama_item' => $stock['nama_item'],
-                'satuan' => $stock['satuan'],
-                'dibutuhkan' => $required,
-                'tersedia' => $stokAwal
+                "nama_item" => $stock["nama_item"],
+                "satuan" => $stock["satuan"],
+                "dibutuhkan" => $required,
+                "tersedia" => $stokAwal,
             ];
 
             continue;
         }
 
-        $stokAkhir = round(
-            $stokAwal - $required,
-            3
-        );
+        $stokAkhir = round($stokAwal - $required, 3);
 
         $stockUpdates[] = [
-            'inventory_item_id' => $inventoryId,
-            'nama_item' => $stock['nama_item'],
-            'satuan' => $stock['satuan'],
-            'stok_awal' => $stokAwal,
-            'jumlah_perubahan' => -$required,
-            'stok_akhir' => $stokAkhir
+            "inventory_item_id" => $inventoryId,
+            "nama_item" => $stock["nama_item"],
+            "satuan" => $stock["satuan"],
+            "stok_awal" => $stokAwal,
+            "jumlah_perubahan" => -$required,
+            "stok_akhir" => $stokAkhir,
         ];
     }
 
     if (!empty($insufficientItems)) {
-
         $pdo->rollBack();
 
         sendResponse(
             409,
-            'error',
-            'Stok tidak mencukupi untuk menyelesaikan pembayaran.',
+            "error",
+            "Stok tidak mencukupi untuk menyelesaikan pembayaran.",
             [
-                'insufficient_items' =>
-                    $insufficientItems
-            ]
+                "insufficient_items" => $insufficientItems,
+            ],
         );
     }
 
@@ -435,20 +348,18 @@ try {
     ");
 
     foreach ($stockUpdates as $stockUpdate) {
-
         $updateStockStmt->execute([
-            $stockUpdate['stok_akhir'],
-            $stockUpdate['inventory_item_id']
+            $stockUpdate["stok_akhir"],
+            $stockUpdate["inventory_item_id"],
         ]);
 
         $movementStmt->execute([
-            $stockUpdate['inventory_item_id'],
+            $stockUpdate["inventory_item_id"],
             $userId,
             $transactionId,
-            $stockUpdate['jumlah_perubahan'],
-            $stockUpdate['stok_akhir'],
-            'Pemakaian bahan penjualan ' .
-                $transaction['no_pesanan']
+            $stockUpdate["jumlah_perubahan"],
+            $stockUpdate["stok_akhir"],
+            "Pemakaian bahan penjualan " . $transaction["no_pesanan"],
         ]);
     }
 
@@ -456,12 +367,9 @@ try {
     // 11. UPDATE TRANSAKSI MENJADI LUNAS
     // =================================================
 
-    $now = new DateTimeImmutable(
-        'now',
-        new DateTimeZone('Asia/Jakarta')
-    );
+    $now = new DateTimeImmutable("now", new DateTimeZone("Asia/Jakarta"));
 
-    $paidAt = $now->format('Y-m-d H:i:s');
+    $paidAt = $now->format("Y-m-d H:i:s");
 
     $stmt = $pdo->prepare("
         UPDATE transactions
@@ -474,78 +382,53 @@ try {
           AND status = 'menunggu_pembayaran'
     ");
 
-    $stmt->execute([
-        $uangDiterima,
-        $kembalian,
-        $paidAt,
-        $transactionId
-    ]);
+    $stmt->execute([$uangDiterima, $kembalian, $paidAt, $transactionId]);
 
     if ($stmt->rowCount() !== 1) {
-        throw new RuntimeException(
-            'Status transaksi gagal diperbarui.'
-        );
+        throw new RuntimeException("Status transaksi gagal diperbarui.");
     }
 
     // Semua proses berhasil
     $pdo->commit();
-
 } catch (InvalidArgumentException $e) {
-
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
 
-    sendResponse(
-        422,
-        'error',
-        $e->getMessage()
-    );
-
+    sendResponse(422, "error", $e->getMessage());
 } catch (Throwable $e) {
-
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
 
-    error_log(
-        'Confirm payment failed: ' . $e->getMessage()
-    );
+    error_log("Confirm payment failed: " . $e->getMessage());
 
-    sendResponse(
-        500,
-        'error',
-        'Terjadi kesalahan saat memproses pembayaran.'
-    );
+    sendResponse(500, "error", "Terjadi kesalahan saat memproses pembayaran.");
 }
 
 // =====================================================
 // 12. RESPONSE
 // =====================================================
 
-sendResponse(
-    200,
-    'success',
-    'Pembayaran berhasil.',
-    [
-        'transaction' => [
-            'id' => $transactionId,
-            'no_pesanan' => $transaction['no_pesanan'],
-            'shift_id' => $shiftId,
+sendResponse(200, "success", "Pembayaran berhasil.", [
+    "transaction" => [
+        "id" => $transactionId,
+        "no_pesanan" => $transaction["no_pesanan"],
+        "shift_id" => $shiftId,
 
-            'cashier' => [
-                'username' => $cashier['username'],
-                'name' => $transaction['cashier_name']
-            ],
-
-            'total_harga' => $totalHarga,
-            'metode_bayar' => $metodeBayar,
-            'uang_diterima' => $uangDiterima,
-            'kembalian' => $kembalian,
-            'status' => 'lunas',
-            'paid_at' => $paidAt
+        "cashier" => [
+            "username" => $cashier["username"],
+            "name" => $transaction["cashier_name"],
         ],
 
-        'already_paid' => false
-    ]
-);
+        "total_harga" => $totalHarga,
+        "metode_bayar" => $metodeBayar,
+        "uang_diterima" => $uangDiterima,
+        "kembalian" => $kembalian,
+        "status" => "lunas",
+        "paid_at" => $paidAt,
+    ],
+
+    "already_paid" => false,
+]);
+

@@ -1,47 +1,38 @@
 
 <?php
+require_once __DIR__ . "/../../bootstrap.php";
 
-require_once __DIR__ . '/../../bootstrap.php';
-
-requireMethod('GET');
+requireMethod("GET");
 requireAdmin();
 
 // =====================================================
 // 1. VALIDASI TANGGAL
 // =====================================================
 
-$timezone = new DateTimeZone('Asia/Jakarta');
-$today = new DateTimeImmutable('today', $timezone);
+$timezone = new DateTimeZone("Asia/Jakarta");
+$today = new DateTimeImmutable("today", $timezone);
 
-$dateInput = trim($_GET['date'] ?? $today->format('Y-m-d'));
+$dateInput = trim($_GET["date"] ?? $today->format("Y-m-d"));
 
-$date = DateTimeImmutable::createFromFormat(
-    '!Y-m-d',
-    $dateInput,
-    $timezone
-);
+$date = DateTimeImmutable::createFromFormat("!Y-m-d", $dateInput, $timezone);
 
-if (!$date || $date->format('Y-m-d') !== $dateInput) {
-    sendResponse(
-        422,
-        'error',
-        'Format date harus YYYY-MM-DD.'
-    );
+if (!$date || $date->format("Y-m-d") !== $dateInput) {
+    sendResponse(422, "error", "Format date harus YYYY-MM-DD.");
 }
 
 if ($date > $today) {
     sendResponse(
         422,
-        'error',
-        'Tanggal dashboard tidak boleh melebihi hari ini.'
+        "error",
+        "Tanggal dashboard tidak boleh melebihi hari ini.",
     );
 }
 
-$selectedDate = $date->format('Y-m-d');
-$previousDate = $date->modify('-1 day')->format('Y-m-d');
+$selectedDate = $date->format("Y-m-d");
+$previousDate = $date->modify("-1 day")->format("Y-m-d");
 
 // Rentang tujuh hari, termasuk tanggal pilihan.
-$trendStart = $date->modify('-6 days')->format('Y-m-d');
+$trendStart = $date->modify("-6 days")->format("Y-m-d");
 
 // =====================================================
 // 2. RINGKASAN OMZET DAN TRANSAKSI
@@ -60,25 +51,19 @@ try {
 
     $stmt = $pdo->prepare($summarySql);
 
-    $stmt->execute([
-        $selectedDate,
-        $selectedDate
-    ]);
+    $stmt->execute([$selectedDate, $selectedDate]);
 
     $currentSummary = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    $stmt->execute([
-        $previousDate,
-        $previousDate
-    ]);
+    $stmt->execute([$previousDate, $previousDate]);
 
     $previousSummary = $stmt->fetch(PDO::FETCH_ASSOC);
 
     $summary = [
-        'revenue' => (int) $currentSummary['revenue'],
-        'orders' => (int) $currentSummary['orders'],
-        'previous_revenue' => (int) $previousSummary['revenue'],
-        'previous_orders' => (int) $previousSummary['orders']
+        "revenue" => (int) $currentSummary["revenue"],
+        "orders" => (int) $currentSummary["orders"],
+        "previous_revenue" => (int) $previousSummary["revenue"],
+        "previous_orders" => (int) $previousSummary["orders"],
     ];
 
     // =================================================
@@ -114,10 +99,7 @@ try {
         ORDER BY transaction_date ASC
     ");
 
-    $stmt->execute([
-        $trendStart,
-        $selectedDate
-    ]);
+    $stmt->execute([$trendStart, $selectedDate]);
 
     $trendRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -125,24 +107,21 @@ try {
     $trendMap = [];
 
     for ($i = 0; $i < 7; $i++) {
-        $day = $date
-            ->modify('-' . (6 - $i) . ' days')
-            ->format('Y-m-d');
+        $day = $date->modify("-" . (6 - $i) . " days")->format("Y-m-d");
 
         $trendMap[$day] = 0;
     }
 
     foreach ($trendRows as $row) {
-        $trendMap[$row['transaction_date']] =
-            (int) $row['revenue'];
+        $trendMap[$row["transaction_date"]] = (int) $row["revenue"];
     }
 
     $trend = [];
 
     foreach ($trendMap as $day => $revenue) {
         $trend[] = [
-            'date' => $day,
-            'revenue' => $revenue
+            "date" => $day,
+            "revenue" => $revenue,
         ];
     }
 
@@ -169,10 +148,7 @@ try {
         LIMIT 10
     ");
 
-    $stmt->execute([
-        $selectedDate,
-        $selectedDate
-    ]);
+    $stmt->execute([$selectedDate, $selectedDate]);
 
     $menuRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -180,9 +156,9 @@ try {
 
     foreach ($menuRows as $row) {
         $topMenus[] = [
-            'name' => $row['name'],
-            'qty' => (int) $row['qty'],
-            'revenue' => (int) $row['revenue']
+            "name" => $row["name"],
+            "qty" => (int) $row["qty"],
+            "revenue" => (int) $row["revenue"],
         ];
     }
 
@@ -263,10 +239,7 @@ try {
         ORDER BY total DESC
     ");
 
-    $stmt->execute([
-        $selectedDate,
-        $selectedDate
-    ]);
+    $stmt->execute([$selectedDate, $selectedDate]);
 
     $cashierRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -274,13 +247,13 @@ try {
 
     foreach ($cashierRows as $row) {
         $cashiers[] = [
-            'staff_code' => $row['staff_code'],
-            'name' => $row['name'],
-            'shift' => $row['shift'] ?: '—',
-            'orders' => (int) $row['orders'],
-            'qris' => (int) $row['qris'],
-            'cash' => (int) $row['cash'],
-            'total' => (int) $row['total']
+            "staff_code" => $row["staff_code"],
+            "name" => $row["name"],
+            "shift" => $row["shift"] ?: "—",
+            "orders" => (int) $row["orders"],
+            "qris" => (int) $row["qris"],
+            "cash" => (int) $row["cash"],
+            "total" => (int) $row["total"],
         ];
     }
 
@@ -288,29 +261,22 @@ try {
     // 7. RESPONSE DASHBOARD
     // =================================================
 
-    sendResponse(
-        200,
-        'success',
-        'Dashboard berhasil dimuat.',
-        [
-            'date' => $selectedDate,
-            'timezone' => 'Asia/Jakarta',
-            'summary' => $summary,
-            'active_cashiers' => $activeCashiers,
-            'trend' => $trend,
-            'top_menus' => $topMenus,
-            'cashiers' => $cashiers
-        ]
-    );
-
+    sendResponse(200, "success", "Dashboard berhasil dimuat.", [
+        "date" => $selectedDate,
+        "timezone" => "Asia/Jakarta",
+        "summary" => $summary,
+        "active_cashiers" => $activeCashiers,
+        "trend" => $trend,
+        "top_menus" => $topMenus,
+        "cashiers" => $cashiers,
+    ]);
 } catch (Throwable $e) {
-    error_log(
-        'Admin dashboard failed: ' . $e->getMessage()
-    );
+    error_log("Admin dashboard failed: " . $e->getMessage());
 
     sendResponse(
         500,
-        'error',
-        'Terjadi kesalahan saat mengambil data dashboard.'
+        "error",
+        "Terjadi kesalahan saat mengambil data dashboard.",
     );
 }
+

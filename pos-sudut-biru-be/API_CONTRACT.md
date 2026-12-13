@@ -19,20 +19,20 @@ Seluruh endpoint menggunakan format JSON berikut:
 
 ```json
 {
-    "status": "success",
-    "message": "Pesan response",
-    "data": null
+  "status": "success",
+  "message": "Pesan response",
+  "data": null
 }
 ```
 
 ## 3. Available Endpoints
 
-| Method | Endpoint | Authentication | CSRF |
-|---|---|---|---|
-| GET | /health.php | No | No |
-| POST | /auth/login.php | No | No |
-| GET | /auth/check-session.php | Yes | No |
-| POST | /auth/logout.php | Yes | Yes |
+| Method | Endpoint                | Authentication | CSRF |
+| ------ | ----------------------- | -------------- | ---- |
+| GET    | /health.php             | No             | No   |
+| POST   | /auth/login.php         | No             | No   |
+| GET    | /auth/check-session.php | Yes            | No   |
+| POST   | /auth/logout.php        | Yes            | Yes  |
 
 ## 4. Health Check
 
@@ -42,14 +42,14 @@ Response 200:
 
 ```json
 {
-    "status": "success",
-    "message": "API Sudut Biru POS berjalan normal.",
-    "data": {
-        "app_env": "local",
-        "database": "sudut_biru_pos",
-        "db_version": "10.4.28-MariaDB",
-        "server_time": "2026-11-26 23:58:24"
-    }
+  "status": "success",
+  "message": "API Sudut Biru POS berjalan normal.",
+  "data": {
+    "app_env": "local",
+    "database": "sudut_biru_pos",
+    "db_version": "10.4.28-MariaDB",
+    "server_time": "2026-11-26 23:58:24"
+  }
 }
 ```
 
@@ -65,8 +65,8 @@ Request body:
 
 ```json
 {
-    "username": "FA1707",
-    "password": "PASSWORD_ASLI"
+  "username": "FA1707",
+  "password": "PASSWORD_ASLI"
 }
 ```
 
@@ -76,20 +76,20 @@ Response 200:
 
 ```json
 {
-    "status": "success",
-    "message": "Login berhasil.",
-    "data": {
-        "user": {
-            "id": 1,
-            "name": "Feylisha Azzahra",
-            "username": "FA1707",
-            "email": "admin@sudutbiru.id",
-            "role": "admin",
-            "shift_id": null,
-            "must_change_password": false
-        },
-        "csrf_token": "TOKEN_DARI_BACKEND"
-    }
+  "status": "success",
+  "message": "Login berhasil.",
+  "data": {
+    "user": {
+      "id": 1,
+      "name": "Feylisha Azzahra",
+      "username": "FA1707",
+      "email": "admin@sudutbiru.id",
+      "role": "admin",
+      "shift_id": null,
+      "must_change_password": false
+    },
+    "csrf_token": "TOKEN_DARI_BACKEND"
+  }
 }
 ```
 
@@ -117,23 +117,23 @@ Response 200:
 
 ```json
 {
-    "status": "success",
-    "message": "Logout berhasil.",
-    "data": null
+  "status": "success",
+  "message": "Logout berhasil.",
+  "data": null
 }
 ```
 
 ## 8. HTTP Status Codes
 
-| Code | Description |
-|---|---|
-| 200 | Request berhasil |
-| 401 | Kredensial atau session tidak valid |
-| 403 | Hak akses atau CSRF token tidak valid |
-| 404 | Resource tidak ditemukan |
-| 405 | HTTP method tidak sesuai |
-| 422 | Validasi input gagal |
-| 500 | Internal server error |
+| Code | Description                           |
+| ---- | ------------------------------------- |
+| 200  | Request berhasil                      |
+| 401  | Kredensial atau session tidak valid   |
+| 403  | Hak akses atau CSRF token tidak valid |
+| 404  | Resource tidak ditemukan              |
+| 405  | HTTP method tidak sesuai              |
+| 422  | Validasi input gagal                  |
+| 500  | Internal server error                 |
 
 ## 9. Frontend Integration Rules
 
@@ -150,6 +150,7 @@ Response 200:
 ## 10. Development Status
 
 Completed Features:
+
 - Core Authentication (Login, Session, Logout)
 - Role authorization dan CSRF protection
 - Profile management
@@ -166,10 +167,10 @@ Completed Features:
 - PDF report export
 
 In Progress:
+
 - Force change password enforcement (Frontend integration)
 - Final API contract review
 - Final integration testing
-
 
 ## Forgot Password
 
@@ -180,17 +181,18 @@ CSRF Token: Tidak diperlukan
 
 Request Body:
 {
-    "email": "user@gmail.com"
+"email": "user@gmail.com"
 }
 
 Success Response (200):
 {
-    "status": "success",
-    "message": "Jika email terdaftar, link reset password akan dikirim.",
-    "data": null
+"status": "success",
+"message": "Jika email terdaftar, link reset password akan dikirim.",
+"data": null
 }
 
 Ketentuan:
+
 - Berlaku untuk Admin dan Kasir.
 - Email harus terdaftar pada akun aktif.
 - Token berlaku selama 30 menit.
@@ -207,11 +209,11 @@ Authentication: Tidak diperlukan
 
 Success Response (200):
 {
-    "status": "success",
-    "message": "Token valid.",
-    "data": {
-        "valid": true
-    }
+"status": "success",
+"message": "Token valid.",
+"data": {
+"valid": true
+}
 }
 
 Error Response (400):
@@ -226,19 +228,20 @@ CSRF Token: Tidak diperlukan
 
 Request Body:
 {
-    "token": "TOKEN_DARI_EMAIL",
-    "password": "PasswordBaru123!",
-    "confirm_password": "PasswordBaru123!"
+"token": "TOKEN_DARI_EMAIL",
+"password": "PasswordBaru123!",
+"confirm_password": "PasswordBaru123!"
 }
 
 Success Response (200):
 {
-    "status": "success",
-    "message": "Password berhasil direset. Silakan login kembali.",
-    "data": null
+"status": "success",
+"message": "Password berhasil direset. Silakan login kembali.",
+"data": null
 }
 
 Ketentuan:
+
 - Password minimal 8 byte dan maksimal 72 byte.
 - Password dan confirm_password harus sama.
 - Token wajib valid dan belum digunakan.
@@ -246,10 +249,10 @@ Ketentuan:
 - Pengguna diarahkan kembali ke halaman login.
 
 Error Codes:
+
 - 400: Token tidak valid.
 - 422: Input password tidak valid.
 - 500: Kesalahan server.
-
 
 ## Get Profile
 
@@ -261,25 +264,25 @@ Role: Admin, Kasir
 
 Success Response (200):
 {
-    "status": "success",
-    "message": "Profil berhasil diambil.",
-    "data": {
-        "user": {
-            "id": 1,
-            "name": "Feylisha Azzahra",
-            "username": "FA1707",
-            "email": "user@gmail.com",
-            "role": "admin",
-            "is_active": true,
-            "shift_id": null,
-            "must_change_password": false
-        }
-    }
+"status": "success",
+"message": "Profil berhasil diambil.",
+"data": {
+"user": {
+"id": 1,
+"name": "Feylisha Azzahra",
+"username": "FA1707",
+"email": "user@gmail.com",
+"role": "admin",
+"is_active": true,
+"shift_id": null,
+"must_change_password": false
+}
+}
 }
 
 Error Codes:
-- 401: Session tidak valid.
 
+- 401: Session tidak valid.
 
 ## Update Profile
 
@@ -290,43 +293,45 @@ CSRF Token: Required
 Role: Admin, Kasir
 
 Headers:
+
 - Content-Type: application/json
 - X-CSRF-Token: TOKEN_CSRF
 
 Request Body:
 {
-    "name": "Nama Lengkap Baru"
+"name": "Nama Lengkap Baru"
 }
 
 Success Response (200):
 {
-    "status": "success",
-    "message": "Profil berhasil diperbarui.",
-    "data": {
-        "user": {
-            "id": 1,
-            "name": "Nama Lengkap Baru",
-            "username": "FA1707",
-            "email": "user@gmail.com",
-            "role": "admin",
-            "is_active": true,
-            "shift_id": null,
-            "must_change_password": false
-        }
-    }
+"status": "success",
+"message": "Profil berhasil diperbarui.",
+"data": {
+"user": {
+"id": 1,
+"name": "Nama Lengkap Baru",
+"username": "FA1707",
+"email": "user@gmail.com",
+"role": "admin",
+"is_active": true,
+"shift_id": null,
+"must_change_password": false
+}
+}
 }
 
 Ketentuan:
+
 - Pengguna hanya dapat mengubah profil sendiri.
 - Nama wajib diisi, maksimal 100 karakter.
 - Username, email, role, dan status tidak dapat
   diubah melalui endpoint ini.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: CSRF token tidak valid.
 - 422: Input tidak valid.
-
 
 ## Change Password
 
@@ -337,26 +342,28 @@ CSRF Token: Required
 Role: Admin, Kasir
 
 Headers:
+
 - Content-Type: application/json
 - X-CSRF-Token: TOKEN_CSRF
 
 Request Body:
 {
-    "current_password": "PasswordLama",
-    "new_password": "PasswordBaru123!",
-    "confirm_password": "PasswordBaru123!"
+"current_password": "PasswordLama",
+"new_password": "PasswordBaru123!",
+"confirm_password": "PasswordBaru123!"
 }
 
 Success Response (200):
 {
-    "status": "success",
-    "message": "Password berhasil diperbarui.",
-    "data": {
-        "csrf_token": "TOKEN_CSRF_BARU"
-    }
+"status": "success",
+"message": "Password berhasil diperbarui.",
+"data": {
+"csrf_token": "TOKEN_CSRF_BARU"
+}
 }
 
 Ketentuan:
+
 - Password lama wajib benar.
 - Password baru minimal 8 byte dan maksimal 72 byte.
 - Password baru harus berbeda dari password lama.
@@ -368,6 +375,7 @@ Ketentuan:
   menggunakan token baru dari response.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: CSRF token tidak valid.
 - 422: Input atau password tidak sesuai.
@@ -379,6 +387,7 @@ Authentication: Required
 Role: Admin, Kasir
 
 Ketentuan:
+
 - Pengguna dengan must_change_password bernilai true wajib mengganti password sebelum menggunakan fitur lainnya.
 - Pembatasan berlaku untuk Admin dan Kasir.
 - Pemeriksaan dilakukan melalui helper requireLogin().
@@ -394,15 +403,16 @@ Error Response (403):
 
 ```json
 {
-    "status": "error",
-    "message": "Anda wajib mengganti kata sandi sebelum menggunakan fitur lainnya.",
-    "data": {
-        "code": "PASSWORD_CHANGE_REQUIRED"
-    }
+  "status": "error",
+  "message": "Anda wajib mengganti kata sandi sebelum menggunakan fitur lainnya.",
+  "data": {
+    "code": "PASSWORD_CHANGE_REQUIRED"
+  }
 }
 ```
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Password wajib diganti sebelum mengakses fitur lainnya.
 
@@ -417,6 +427,7 @@ Role: Admin, Kasir
 CSRF Token: Not required
 
 Query Parameters:
+
 - kategori: Coffee, Non-Coffee, Bakery (optional)
 - search: Nama atau kode menu (optional)
 - favorit: 0 atau 1 (optional)
@@ -424,32 +435,33 @@ Query Parameters:
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Daftar menu berhasil diambil.",
-    "data": {
-        "menus": [
-            {
-                "id": 3,
-                "kode_menu": "BR-003",
-                "nama_menu": "Cafe Latte",
-                "kategori": "Coffee",
-                "harga": 30000,
-                "foto": null,
-                "is_favorit": true,
-                "is_active": true,
-                "allow_sugar_modifier": true,
-                "allow_ice_modifier": true,
-                "available": true,
-                "max_qty": 4,
-                "max_qty_optional": 4,
-                "status_bahan": "tersedia"
-            }
-        ],
-        "total": 1
-    }
+"status": "success",
+"message": "Daftar menu berhasil diambil.",
+"data": {
+"menus": [
+{
+"id": 3,
+"kode_menu": "BR-003",
+"nama_menu": "Cafe Latte",
+"kategori": "Coffee",
+"harga": 30000,
+"foto": null,
+"is_favorit": true,
+"is_active": true,
+"allow_sugar_modifier": true,
+"allow_ice_modifier": true,
+"available": true,
+"max_qty": 4,
+"max_qty_optional": 4,
+"status_bahan": "tersedia"
+}
+],
+"total": 1
+}
 }
 
 Business Rules:
+
 - Admin dapat melihat seluruh menu.
 - Kasir hanya dapat melihat menu aktif.
 - Harga sudah termasuk pajak.
@@ -465,6 +477,7 @@ Business Rules:
 - GET Menu tidak mengubah stok.
 
 Status Bahan:
+
 - tersedia: Menu dapat dipesan dengan resep normal.
 - habis: Menu tidak dapat dipesan atau belum memiliki SOP.
 - modifier_required: Menu hanya dapat dipesan dengan
@@ -472,10 +485,10 @@ Status Bahan:
 - nonaktif: Menu telah dinonaktifkan.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 405: Method tidak diizinkan.
 - 422: Parameter tidak valid.
-
 
 ## Create Menu
 
@@ -486,10 +499,12 @@ Role: Admin
 CSRF Token: Required
 
 Content-Type:
+
 - multipart/form-data untuk upload foto.
 - application/json jika tidak mengirim foto.
 
 Request Fields:
+
 - kode_menu: string, required, unique, max 20.
 - nama_menu: string, required, max 100.
 - kategori: Coffee, Non-Coffee, Bakery.
@@ -500,29 +515,30 @@ Request Fields:
 Success Response (201):
 
 {
-    "status": "success",
-    "message": "Menu berhasil ditambahkan.",
-    "data": {
-        "menu": {
-            "id": 7,
-            "kode_menu": "BR-007",
-            "nama_menu": "Caramel Latte",
-            "kategori": "Coffee",
-            "harga": 35000,
-            "foto": null,
-            "is_favorit": false,
-            "is_active": true,
-            "allow_sugar_modifier": true,
-            "allow_ice_modifier": true,
-            "available": false,
-            "max_qty": 0,
-            "max_qty_optional": 0,
-            "status_bahan": "habis"
-        }
-    }
+"status": "success",
+"message": "Menu berhasil ditambahkan.",
+"data": {
+"menu": {
+"id": 7,
+"kode_menu": "BR-007",
+"nama_menu": "Caramel Latte",
+"kategori": "Coffee",
+"harga": 35000,
+"foto": null,
+"is_favorit": false,
+"is_active": true,
+"allow_sugar_modifier": true,
+"allow_ice_modifier": true,
+"available": false,
+"max_qty": 0,
+"max_qty_optional": 0,
+"status_bahan": "habis"
+}
+}
 }
 
 Business Rules:
+
 - Hanya Admin yang dapat menambahkan menu.
 - Kode menu harus unik.
 - Kode menu menggunakan huruf, angka, dan tanda hubung.
@@ -532,12 +548,12 @@ Business Rules:
 - Foto bersifat opsional.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role atau CSRF tidak valid.
 - 409: Kode menu sudah digunakan.
 - 422: Input tidak valid.
 - 500: Kesalahan server.
-
 
 ## Update Menu
 
@@ -548,10 +564,12 @@ Role: Admin
 CSRF Token: Required
 
 Content-Type:
+
 - multipart/form-data untuk upload foto.
 - application/json jika tidak mengganti foto.
 
 Request Fields:
+
 - id: integer, required.
 - nama_menu: string, optional.
 - kategori: string, optional.
@@ -563,38 +581,39 @@ Request Fields:
 Example JSON Request:
 
 {
-    "id": 7,
-    "nama_menu": "Caramel Latte",
-    "harga": 38000,
-    "is_favorit": 1
+"id": 7,
+"nama_menu": "Caramel Latte",
+"harga": 38000,
+"is_favorit": 1
 }
 
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Menu berhasil diperbarui.",
-    "data": {
-        "menu": {
-            "id": 7,
-            "kode_menu": "BR-007",
-            "nama_menu": "Caramel Latte",
-            "kategori": "Coffee",
-            "harga": 38000,
-            "foto": null,
-            "is_favorit": true,
-            "is_active": true,
-            "allow_sugar_modifier": true,
-            "allow_ice_modifier": true,
-            "available": false,
-            "max_qty": 0,
-            "max_qty_optional": 0,
-            "status_bahan": "habis"
-        }
-    }
+"status": "success",
+"message": "Menu berhasil diperbarui.",
+"data": {
+"menu": {
+"id": 7,
+"kode_menu": "BR-007",
+"nama_menu": "Caramel Latte",
+"kategori": "Coffee",
+"harga": 38000,
+"foto": null,
+"is_favorit": true,
+"is_active": true,
+"allow_sugar_modifier": true,
+"allow_ice_modifier": true,
+"available": false,
+"max_qty": 0,
+"max_qty_optional": 0,
+"status_bahan": "habis"
+}
+}
 }
 
 Business Rules:
+
 - Mendukung partial update.
 - Field yang tidak dikirim mempertahankan nilai lama.
 - Kode menu tidak dapat diubah.
@@ -608,12 +627,12 @@ Business Rules:
   mengirim is_active: 1.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role atau CSRF tidak valid.
 - 404: Menu tidak ditemukan.
 - 422: Input tidak valid.
 - 500: Kesalahan server.
-
 
 ## Delete Menu
 
@@ -628,23 +647,24 @@ Content-Type: application/json
 Request Body:
 
 {
-    "id": 7
+"id": 7
 }
 
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Menu berhasil dinonaktifkan.",
-    "data": {
-        "id": 7,
-        "kode_menu": "BR-007",
-        "nama_menu": "Caramel Latte",
-        "is_active": false
-    }
+"status": "success",
+"message": "Menu berhasil dinonaktifkan.",
+"data": {
+"id": 7,
+"kode_menu": "BR-007",
+"nama_menu": "Caramel Latte",
+"is_active": false
+}
 }
 
 Business Rules:
+
 - Menggunakan soft delete.
 - is_active diubah menjadi 0.
 - Menu nonaktif tidak muncul pada POS Kasir.
@@ -654,15 +674,16 @@ Business Rules:
   tetap menghasilkan status 200.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role atau CSRF tidak valid.
 - 404: Menu tidak ditemukan.
 - 422: ID menu tidak valid.
 
-
 ## Menu Image Handling
 
 Allowed Formats:
+
 - JPEG/JPG
 - PNG
 - WebP
@@ -692,7 +713,6 @@ Untuk multipart/form-data, jangan menetapkan
 Content-Type secara manual. Browser akan
 menentukan multipart boundary secara otomatis.
 
-
 # Inventory Management (Read-only)
 
 ## GET Inventory
@@ -704,6 +724,7 @@ Role: Admin
 CSRF Token: Not required
 
 Query Parameters:
+
 - search: Nama inventory item (optional).
 - status: tersedia, menipis, habis (optional).
 
@@ -712,32 +733,33 @@ Success Response (200):
 Contoh untuk filter status=menipis:
 
 {
-    "status": "success",
-    "message": "Data inventory berhasil diambil.",
-    "data": {
-        "items": [
-            {
-                "id": 4,
-                "nama_item": "Cup",
-                "tipe": "bahan",
-                "satuan": "pcs",
-                "stok": 4,
-                "minimum_stok": 5,
-                "status_stok": "menipis",
-                "updated_at": "2026-12-03 15:00:00"
-            }
-        ],
-        "total": 1,
-        "summary": {
-            "total_items": 10,
-            "tersedia": 8,
-            "menipis": 1,
-            "habis": 1
-        }
-    }
+"status": "success",
+"message": "Data inventory berhasil diambil.",
+"data": {
+"items": [
+{
+"id": 4,
+"nama_item": "Cup",
+"tipe": "bahan",
+"satuan": "pcs",
+"stok": 4,
+"minimum_stok": 5,
+"status_stok": "menipis",
+"updated_at": "2026-12-03 15:00:00"
+}
+],
+"total": 1,
+"summary": {
+"total_items": 10,
+"tersedia": 8,
+"menipis": 1,
+"habis": 1
+}
+}
 }
 
 Response Notes:
+
 - total merupakan jumlah item setelah filter.
 - summary dihitung sebelum filter status,
   tetapi tetap mengikuti parameter search.
@@ -745,11 +767,13 @@ Response Notes:
 - stok dan minimum_stok dikirim sebagai angka.
 
 Stock Status:
+
 - habis: stok <= 0.
 - menipis: 0 < stok <= minimum_stok.
 - tersedia: stok > minimum_stok.
 
 Business Rules:
+
 - Inventory hanya dapat dilihat oleh Admin.
 - Kasir tidak dapat mengakses detail inventory.
 - Tidak tersedia fitur restock.
@@ -763,11 +787,11 @@ Business Rules:
   pembayaran berhasil.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Tidak memiliki hak akses.
 - 405: Method tidak diizinkan.
 - 422: Parameter tidak valid.
-
 
 ## GET Stock Movement History
 
@@ -778,49 +802,51 @@ Role: Admin
 CSRF Token: Not required
 
 Query Parameters:
+
 - inventory_item_id: integer positif (optional).
 - search: Nama bahan atau nomor pesanan (optional).
 
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Riwayat pemakaian stok berhasil diambil.",
-    "data": {
-        "movements": [
-            {
-                "id": 1,
-                "inventory_item_id": 1,
-                "nama_item": "Coffee Beans",
-                "satuan": "g",
-                "user_id": 2,
-                "nama_staf": "Dimas Saputra",
-                "transaction_id": 1,
-                "no_pesanan": "ORD-001",
-                "tipe_perubahan": "penjualan",
-                "stok_awal": 2400,
-                "jumlah_perubahan": -36,
-                "stok_akhir": 2364,
-                "keterangan": "Pemakaian bahan penjualan",
-                "created_at": "2026-12-03 17:00:00"
-            }
-        ],
-        "total": 1
-    }
+"status": "success",
+"message": "Riwayat pemakaian stok berhasil diambil.",
+"data": {
+"movements": [
+{
+"id": 1,
+"inventory_item_id": 1,
+"nama_item": "Coffee Beans",
+"satuan": "g",
+"user_id": 2,
+"nama_staf": "Dimas Saputra",
+"transaction_id": 1,
+"no_pesanan": "ORD-001",
+"tipe_perubahan": "penjualan",
+"stok_awal": 2400,
+"jumlah_perubahan": -36,
+"stok_akhir": 2364,
+"keterangan": "Pemakaian bahan penjualan",
+"created_at": "2026-12-03 17:00:00"
+}
+],
+"total": 1
+}
 }
 
 Empty Response (200):
 
 {
-    "status": "success",
-    "message": "Riwayat pemakaian stok berhasil diambil.",
-    "data": {
-        "movements": [],
-        "total": 0
-    }
+"status": "success",
+"message": "Riwayat pemakaian stok berhasil diambil.",
+"data": {
+"movements": [],
+"total": 0
+}
 }
 
 Business Rules:
+
 - Hanya menampilkan tipe perubahan penjualan.
 - Diurutkan berdasarkan waktu terbaru.
 - Pengurangan stok menggunakan nilai negatif.
@@ -832,15 +858,16 @@ Business Rules:
   tidak menghasilkan stock movement.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Tidak memiliki hak akses.
 - 405: Method tidak diizinkan.
 - 422: Parameter tidak valid.
 
-
 # Recipe-Based Inventory Rules
 
 Modifier Values:
+
 - no: 0%
 - less: 60%
 - normal: 100%
@@ -849,6 +876,7 @@ Ingredient Requirement:
 SOP quantity x modifier factor x order quantity
 
 Business Rules:
+
 - Coffee dan Non-Coffee mendukung modifier.
 - Bakery tidak mendukung modifier.
 - Default modifier minuman adalah normal.
@@ -865,7 +893,6 @@ Business Rules:
 - Kebutuhan seluruh keranjang harus diagregasikan.
 - Stok divalidasi ulang ketika pembayaran berhasil.
 
-
 # Shift Management
 
 ## Get Current Shift
@@ -879,32 +906,33 @@ CSRF Token: Not required
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Status shift berhasil diambil.",
-    "data": {
-        "cashier": {
-            "username": "AL1709",
-            "name": "Ayu Lestari"
-        },
-        "has_active_shift": true,
-        "outlet_has_active_shift": true,
-        "can_start_shift": false,
-        "can_transact": true,
-        "shift": {
-            "id": 4,
-            "tanggal": "2026-12-05",
-            "jam_mulai": "14:30:00",
-            "jam_selesai": null,
-            "status": "aktif"
-        },
-        "active_cashier": {
-            "username": "AL1709",
-            "name": "Ayu Lestari"
-        }
-    }
+"status": "success",
+"message": "Status shift berhasil diambil.",
+"data": {
+"cashier": {
+"username": "AL1709",
+"name": "Ayu Lestari"
+},
+"has_active_shift": true,
+"outlet_has_active_shift": true,
+"can_start_shift": false,
+"can_transact": true,
+"shift": {
+"id": 4,
+"tanggal": "2026-12-05",
+"jam_mulai": "14:30:00",
+"jam_selesai": null,
+"status": "aktif"
+},
+"active_cashier": {
+"username": "AL1709",
+"name": "Ayu Lestari"
+}
+}
 }
 
 Response Notes:
+
 - has_active_shift: Kasir memiliki shift aktif.
 - outlet_has_active_shift: Terdapat shift aktif.
 - can_start_shift: Kasir dapat memulai shift.
@@ -913,6 +941,7 @@ Response Notes:
 - active_cashier: Kasir yang sedang bertugas.
 
 Business Rules:
+
 - Sistem hanya memiliki satu outlet, Pondok Labu.
 - Maksimal satu shift aktif dalam seluruh sistem.
 - Login dan shift merupakan dua proses berbeda.
@@ -920,7 +949,6 @@ Business Rules:
 - Setelah login, FE wajib mengecek current shift.
 - Staff ID ditampilkan menggunakan username.
 - ID numerik digunakan untuk kebutuhan internal.
-
 
 ## Start Shift
 
@@ -938,6 +966,7 @@ dengan kondisi has_active_shift dan can_transact
 bernilai true.
 
 Business Rules:
+
 - Identitas kasir diambil dari session.
 - Tanggal dan jam mulai ditentukan backend.
 - Shift tidak dapat dimulai jika masih terdapat
@@ -946,11 +975,11 @@ Business Rules:
 - Pergantian shift dilakukan secara manual.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role atau CSRF tidak valid.
 - 409: Masih terdapat shift aktif.
 - 500: Kesalahan server.
-
 
 ## End Shift
 
@@ -964,32 +993,33 @@ Request Body: None
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Shift berhasil diselesaikan.",
-    "data": {
-        "cashier": {
-            "username": "AL1709",
-            "name": "Ayu Lestari"
-        },
-        "has_active_shift": false,
-        "can_transact": false,
-        "shift": {
-            "id": 4,
-            "tanggal": "2026-12-05",
-            "jam_mulai": "14:30:00",
-            "jam_selesai": "18:30:00",
-            "status": "selesai"
-        },
-        "summary": {
-            "total_transactions": 3,
-            "total_sales": 132000,
-            "total_tunai": 110000,
-            "total_qris": 22000
-        }
-    }
+"status": "success",
+"message": "Shift berhasil diselesaikan.",
+"data": {
+"cashier": {
+"username": "AL1709",
+"name": "Ayu Lestari"
+},
+"has_active_shift": false,
+"can_transact": false,
+"shift": {
+"id": 4,
+"tanggal": "2026-12-05",
+"jam_mulai": "14:30:00",
+"jam_selesai": "18:30:00",
+"status": "selesai"
+},
+"summary": {
+"total_transactions": 3,
+"total_sales": 132000,
+"total_tunai": 110000,
+"total_qris": 22000
+}
+}
 }
 
 Business Rules:
+
 - Hanya pemilik shift yang dapat mengakhirinya.
 - Tidak boleh memiliki transaksi pending.
 - Rekap hanya menghitung transaksi lunas.
@@ -1000,12 +1030,12 @@ Business Rules:
 - Stok tidak direset saat pergantian shift.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role atau CSRF tidak valid.
 - 409: Tidak memiliki shift aktif atau masih
   terdapat transaksi menunggu pembayaran.
 - 500: Kesalahan server.
-
 
 # POS & Transactions
 
@@ -1021,53 +1051,54 @@ Content-Type: application/json
 Request Body:
 
 {
-    "items": [
-        {
-            "menu_id": 3,
-            "qty": 1,
-            "sugar_level": "less",
-            "ice_level": "no",
-            "catatan_barista": "Tidak terlalu manis"
-        }
-    ]
+"items": [
+{
+"menu_id": 3,
+"qty": 1,
+"sugar_level": "less",
+"ice_level": "no",
+"catatan_barista": "Tidak terlalu manis"
+}
+]
 }
 
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Keranjang valid.",
-    "data": {
-        "valid": true,
-        "total_qty": 1,
-        "total_harga": 30000,
-        "items": [
-            {
-                "menu_id": 3,
-                "kode_menu": "BR-003",
-                "nama_menu": "Cafe Latte",
-                "qty": 1,
-                "harga_satuan": 30000,
-                "subtotal": 30000,
-                "sugar_level": "less",
-                "ice_level": "no",
-                "catatan_barista": "Tidak terlalu manis"
-            }
-        ]
-    }
+"status": "success",
+"message": "Keranjang valid.",
+"data": {
+"valid": true,
+"total_qty": 1,
+"total_harga": 30000,
+"items": [
+{
+"menu_id": 3,
+"kode_menu": "BR-003",
+"nama_menu": "Cafe Latte",
+"qty": 1,
+"harga_satuan": 30000,
+"subtotal": 30000,
+"sugar_level": "less",
+"ice_level": "no",
+"catatan_barista": "Tidak terlalu manis"
+}
+]
+}
 }
 
 Insufficient Stock Response (409):
 
 {
-    "status": "error",
-    "message": "Stok tidak mencukupi untuk seluruh keranjang.",
-    "data": {
-        "valid": false
-    }
+"status": "error",
+"message": "Stok tidak mencukupi untuk seluruh keranjang.",
+"data": {
+"valid": false
+}
 }
 
 Business Rules:
+
 - Kasir harus memiliki shift aktif.
 - FE mengirim calon isi keranjang secara keseluruhan.
 - Validasi dilakukan sebelum memperbarui keranjang.
@@ -1081,18 +1112,19 @@ Business Rules:
 
 FE Integration:
 Panggil endpoint saat:
+
 - Add to Cart.
 - Menambah atau mengurangi quantity.
 - Mengubah modifier.
 - Menghapus item.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role atau CSRF tidak valid.
 - 409: Shift, menu, atau stok tidak tersedia.
 - 422: Input tidak valid.
 - 500: Kesalahan server.
-
 
 ## Checkout Transaction
 
@@ -1106,70 +1138,71 @@ Content-Type: application/json
 Request Body:
 
 {
-    "metode_bayar": "Tunai",
-    "items": [
-        {
-            "menu_id": 3,
-            "qty": 2,
-            "sugar_level": "less",
-            "ice_level": "no",
-            "catatan_barista": "Tidak terlalu manis"
-        },
-        {
-            "menu_id": 5,
-            "qty": 1
-        }
-    ]
+"metode_bayar": "Tunai",
+"items": [
+{
+"menu_id": 3,
+"qty": 2,
+"sugar_level": "less",
+"ice_level": "no",
+"catatan_barista": "Tidak terlalu manis"
+},
+{
+"menu_id": 5,
+"qty": 1
+}
+]
 }
 
 Success Response (201):
 
 {
-    "status": "success",
-    "message": "Checkout berhasil.",
-    "data": {
-        "transaction": {
-            "id": 1,
-            "no_pesanan": "SB-261205-A1B2C3D4E5",
-            "shift_id": 4,
-            "cashier": {
-                "username": "AL1709",
-                "name": "Ayu Lestari"
-            },
-            "total_harga": 80000,
-            "metode_bayar": "Tunai",
-            "uang_diterima": 0,
-            "kembalian": 0,
-            "status": "menunggu_pembayaran",
-            "items": [
-                {
-                    "menu_id": 3,
-                    "kode_menu": "BR-003",
-                    "nama_menu": "Cafe Latte",
-                    "qty": 2,
-                    "harga_satuan": 30000,
-                    "subtotal": 60000,
-                    "sugar_level": "less",
-                    "ice_level": "no",
-                    "catatan_barista": "Tidak terlalu manis"
-                },
-                {
-                    "menu_id": 5,
-                    "kode_menu": "BR-005",
-                    "nama_menu": "Butter Croissant",
-                    "qty": 1,
-                    "harga_satuan": 20000,
-                    "subtotal": 20000,
-                    "sugar_level": null,
-                    "ice_level": null,
-                    "catatan_barista": null
-                }
-            ]
-        }
-    }
+"status": "success",
+"message": "Checkout berhasil.",
+"data": {
+"transaction": {
+"id": 1,
+"no_pesanan": "SB-261205-A1B2C3D4E5",
+"shift_id": 4,
+"cashier": {
+"username": "AL1709",
+"name": "Ayu Lestari"
+},
+"total_harga": 80000,
+"metode_bayar": "Tunai",
+"uang_diterima": 0,
+"kembalian": 0,
+"status": "menunggu_pembayaran",
+"items": [
+{
+"menu_id": 3,
+"kode_menu": "BR-003",
+"nama_menu": "Cafe Latte",
+"qty": 2,
+"harga_satuan": 30000,
+"subtotal": 60000,
+"sugar_level": "less",
+"ice_level": "no",
+"catatan_barista": "Tidak terlalu manis"
+},
+{
+"menu_id": 5,
+"kode_menu": "BR-005",
+"nama_menu": "Butter Croissant",
+"qty": 1,
+"harga_satuan": 20000,
+"subtotal": 20000,
+"sugar_level": null,
+"ice_level": null,
+"catatan_barista": null
+}
+]
+}
+}
 }
 
 Business Rules:
+
 - Kasir wajib memiliki shift aktif.
 - Keranjang tidak boleh kosong.
 - Maksimal 100 baris keranjang.
@@ -1186,12 +1219,12 @@ Business Rules:
 - Status awal menunggu_pembayaran.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role atau CSRF tidak valid.
 - 409: Shift atau stok tidak tersedia.
 - 422: Input tidak valid.
 - 500: Kesalahan server.
-
 
 ## Confirm Payment
 
@@ -1205,42 +1238,43 @@ Content-Type: application/json
 Tunai Request:
 
 {
-    "transaction_id": 1,
-    "uang_diterima": 100000
+"transaction_id": 1,
+"uang_diterima": 100000
 }
 
 QRIS Request:
 
 {
-    "transaction_id": 2
+"transaction_id": 2
 }
 
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Pembayaran berhasil.",
-    "data": {
-        "transaction": {
-            "id": 1,
-            "no_pesanan": "SB-261205-A1B2C3D4E5",
-            "shift_id": 4,
-            "cashier": {
-                "username": "AL1709",
-                "name": "Ayu Lestari"
-            },
-            "total_harga": 80000,
-            "metode_bayar": "Tunai",
-            "uang_diterima": 100000,
-            "kembalian": 20000,
-            "status": "lunas",
-            "paid_at": "2026-12-05 15:45:00"
-        },
-        "already_paid": false
-    }
+"status": "success",
+"message": "Pembayaran berhasil.",
+"data": {
+"transaction": {
+"id": 1,
+"no_pesanan": "SB-261205-A1B2C3D4E5",
+"shift_id": 4,
+"cashier": {
+"username": "AL1709",
+"name": "Ayu Lestari"
+},
+"total_harga": 80000,
+"metode_bayar": "Tunai",
+"uang_diterima": 100000,
+"kembalian": 20000,
+"status": "lunas",
+"paid_at": "2026-12-05 15:45:00"
+},
+"already_paid": false
+}
 }
 
 Business Rules:
+
 - Kasir harus memiliki shift aktif.
 - Transaksi harus milik kasir dan shift tersebut.
 - Metode pembayaran mengikuti data checkout.
@@ -1258,6 +1292,7 @@ Business Rules:
 - Tidak tersedia refund.
 
 Double Payment:
+
 - Request ulang transaksi lunas pada shift aktif
   menghasilkan 200 OK.
 - already_paid bernilai true.
@@ -1267,13 +1302,13 @@ Double Payment:
   transaksi lengkap dan konsisten.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role atau CSRF tidak valid.
 - 404: Transaksi tidak ditemukan.
 - 409: Shift, status transaksi, atau stok tidak valid.
 - 422: Nominal atau input pembayaran tidak valid.
 - 500: Kesalahan server.
-
 
 ## Cancel Transaction
 
@@ -1287,32 +1322,33 @@ Content-Type: application/json
 Request Body:
 
 {
-    "transaction_id": 4
+"transaction_id": 4
 }
 
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Transaksi berhasil dibatalkan.",
-    "data": {
-        "transaction": {
-            "id": 4,
-            "no_pesanan": "SB-261205-54217704BF",
-            "shift_id": 4,
-            "cashier": {
-                "username": "AL1709",
-                "name": "Ayu Lestari"
-            },
-            "total_harga": 22000,
-            "metode_bayar": "QRIS",
-            "status": "batal"
-        },
-        "already_cancelled": false
-    }
+"status": "success",
+"message": "Transaksi berhasil dibatalkan.",
+"data": {
+"transaction": {
+"id": 4,
+"no_pesanan": "SB-261205-54217704BF",
+"shift_id": 4,
+"cashier": {
+"username": "AL1709",
+"name": "Ayu Lestari"
+},
+"total_harga": 22000,
+"metode_bayar": "QRIS",
+"status": "batal"
+},
+"already_cancelled": false
+}
 }
 
 Business Rules:
+
 - Hanya transaksi pending yang dapat dibatalkan.
 - Transaksi harus milik kasir dan shift aktif.
 - Transaksi lunas tidak dapat dibatalkan.
@@ -1324,13 +1360,13 @@ Business Rules:
 - Transaksi batal tidak dihitung sebagai penjualan.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role atau CSRF tidak valid.
 - 404: Transaksi tidak ditemukan.
 - 409: Shift atau status transaksi tidak valid.
 - 422: Input tidak valid.
 - 500: Kesalahan server.
-
 
 ## Transaction Detail
 
@@ -1341,62 +1377,64 @@ Role: Admin, Kasir
 CSRF Token: Not required
 
 Query Parameters:
+
 - transaction_id: integer positif, required.
 
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Detail transaksi berhasil diambil.",
-    "data": {
-        "transaction": {
-            "id": 1,
-            "no_pesanan": "SB-261205-A1B2C3D4E5",
-            "shift_id": 4,
-            "outlet": "Pondok Labu",
-            "cashier": {
-                "username": "AL1709",
-                "name": "Ayu Lestari"
-            },
-            "total_qty": 3,
-            "total_harga": 80000,
-            "metode_bayar": "Tunai",
-            "uang_diterima": 100000,
-            "kembalian": 20000,
-            "status": "lunas",
-            "created_at": "2026-12-05 15:30:00",
-            "paid_at": "2026-12-05 15:45:00",
-            "updated_at": "2026-12-05 15:45:00",
-            "can_print_receipt": true,
-            "items": [
-                {
-                    "id": 1,
-                    "menu_id": 3,
-                    "nama_menu": "Cafe Latte",
-                    "qty": 2,
-                    "harga_satuan": 30000,
-                    "subtotal": 60000,
-                    "sugar_level": "less",
-                    "ice_level": "no",
-                    "catatan_barista": "Tidak terlalu manis"
-                },
-                {
-                    "id": 2,
-                    "menu_id": 5,
-                    "nama_menu": "Butter Croissant",
-                    "qty": 1,
-                    "harga_satuan": 20000,
-                    "subtotal": 20000,
-                    "sugar_level": null,
-                    "ice_level": null,
-                    "catatan_barista": null
-                }
-            ]
-        }
-    }
+"status": "success",
+"message": "Detail transaksi berhasil diambil.",
+"data": {
+"transaction": {
+"id": 1,
+"no_pesanan": "SB-261205-A1B2C3D4E5",
+"shift_id": 4,
+"outlet": "Pondok Labu",
+"cashier": {
+"username": "AL1709",
+"name": "Ayu Lestari"
+},
+"total_qty": 3,
+"total_harga": 80000,
+"metode_bayar": "Tunai",
+"uang_diterima": 100000,
+"kembalian": 20000,
+"status": "lunas",
+"created_at": "2026-12-05 15:30:00",
+"paid_at": "2026-12-05 15:45:00",
+"updated_at": "2026-12-05 15:45:00",
+"can_print_receipt": true,
+"items": [
+{
+"id": 1,
+"menu_id": 3,
+"nama_menu": "Cafe Latte",
+"qty": 2,
+"harga_satuan": 30000,
+"subtotal": 60000,
+"sugar_level": "less",
+"ice_level": "no",
+"catatan_barista": "Tidak terlalu manis"
+},
+{
+"id": 2,
+"menu_id": 5,
+"nama_menu": "Butter Croissant",
+"qty": 1,
+"harga_satuan": 20000,
+"subtotal": 20000,
+"sugar_level": null,
+"ice_level": null,
+"catatan_barista": null
+}
+]
+}
+}
 }
 
 Business Rules:
+
 - Admin dapat melihat seluruh transaksi.
 - Kasir hanya dapat melihat transaksi miliknya.
 - Shift aktif tidak diperlukan untuk melihat detail.
@@ -1408,11 +1446,11 @@ Business Rules:
 - Endpoint tidak mengubah database.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Tidak memiliki hak akses.
 - 404: Transaksi tidak ditemukan.
 - 422: ID transaksi tidak valid.
-
 
 # Transaction Status Lifecycle
 
@@ -1421,7 +1459,6 @@ menunggu_pembayaran -> batal
 
 Status lunas dan batal merupakan status akhir.
 Tidak ada refund atau pengembalian status ke pending.
-
 
 # Modifier Rules
 
@@ -1448,6 +1485,7 @@ Tidak ada refund atau pengembalian status ke pending.
 11. End Shift setelah seluruh transaksi selesai.
 
 Important:
+
 - Gunakan credentials: include pada fetch.
 - Gunakan X-CSRF-Token untuk request POST.
 - Gunakan token terbaru setelah login ulang.
@@ -1455,7 +1493,6 @@ Important:
 - FE wajib menangani response 409 ketika stok tidak mencukupi.
 - Tampilkan username sebagai Staff ID.
 - QRIS hanya digunakan untuk simulasi.
-
 
 # Staff Management
 
@@ -1468,33 +1505,35 @@ Role: Admin
 CSRF Token: Not required
 
 Query Parameters:
+
 - search: string, optional. Mencari berdasarkan nama, username, atau email.
 - status: all, active, inactive (optional, default: all).
 
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Daftar staff berhasil diambil.",
-    "data": {
-        "staff": [
-            {
-                "id": 4,
-                "name": "Test Staff",
-                "username": "TS1210",
-                "email": "test.staff@example.com",
-                "role": "kasir",
-                "is_active": true,
-                "must_change_password": true,
-                "shift_id": null,
-                "created_at": "2026-12-06 10:00:00"
-            }
-        ],
-        "total": 1
-    }
+"status": "success",
+"message": "Daftar staff berhasil diambil.",
+"data": {
+"staff": [
+{
+"id": 4,
+"name": "Test Staff",
+"username": "TS1210",
+"email": "test.staff@example.com",
+"role": "kasir",
+"is_active": true,
+"must_change_password": true,
+"shift_id": null,
+"created_at": "2026-12-06 10:00:00"
+}
+],
+"total": 1
+}
 }
 
 Business Rules:
+
 - Hanya Admin yang dapat melihat daftar staff.
 - Endpoint hanya menampilkan akun dengan role kasir.
 - Pencarian dilakukan berdasarkan name, username, dan email.
@@ -1505,12 +1544,12 @@ Business Rules:
 - Akun nonaktif tetap dapat ditampilkan melalui filter status.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Tidak memiliki hak akses.
 - 405: Method tidak diizinkan.
 - 422: Filter status tidak valid.
 - 500: Kesalahan server.
-
 
 ## Create Staff
 
@@ -1524,32 +1563,33 @@ Content-Type: application/json
 Request Body:
 
 {
-    "name": "Test Staff",
-    "username": "TS1210",
-    "email": "test.staff@example.com",
-    "password": "TemporaryPassword123!"
+"name": "Test Staff",
+"username": "TS1210",
+"email": "test.staff@example.com",
+"password": "TemporaryPassword123!"
 }
 
 Success Response (201):
 
 {
-    "status": "success",
-    "message": "Staff berhasil ditambahkan.",
-    "data": {
-        "staff": {
-            "id": 4,
-            "name": "Test Staff",
-            "username": "TS1210",
-            "email": "test.staff@example.com",
-            "role": "kasir",
-            "is_active": true,
-            "must_change_password": true,
-            "shift_id": null
-        }
-    }
+"status": "success",
+"message": "Staff berhasil ditambahkan.",
+"data": {
+"staff": {
+"id": 4,
+"name": "Test Staff",
+"username": "TS1210",
+"email": "test.staff@example.com",
+"role": "kasir",
+"is_active": true,
+"must_change_password": true,
+"shift_id": null
+}
+}
 }
 
 Validation Rules:
+
 - name: wajib diisi, maksimal 100 karakter.
 - username: wajib, 3-30 karakter.
 - Username hanya boleh menggunakan huruf, angka, titik,
@@ -1558,6 +1598,7 @@ Validation Rules:
 - password: wajib, panjang 8-72 byte.
 
 Business Rules:
+
 - Hanya Admin yang dapat menambahkan staff.
 - Akun baru otomatis memiliki role kasir.
 - Username dan email harus unik.
@@ -1569,12 +1610,12 @@ Business Rules:
 - Password tidak dikembalikan dalam response.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role atau CSRF tidak valid.
 - 409: Username atau email sudah digunakan.
 - 422: Input tidak valid.
 - 500: Kesalahan server.
-
 
 ## Update Staff
 
@@ -1588,29 +1629,30 @@ Content-Type: application/json
 Request Body:
 
 {
-    "id": 4,
-    "name": "Test Staff Updated",
-    "username": "TS1210",
-    "email": "test.staff@example.com"
+"id": 4,
+"name": "Test Staff Updated",
+"username": "TS1210",
+"email": "test.staff@example.com"
 }
 
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Staff berhasil diperbarui.",
-    "data": {
-        "staff": {
-            "id": 4,
-            "name": "Test Staff Updated",
-            "username": "TS1210",
-            "email": "test.staff@example.com",
-            "role": "kasir"
-        }
-    }
+"status": "success",
+"message": "Staff berhasil diperbarui.",
+"data": {
+"staff": {
+"id": 4,
+"name": "Test Staff Updated",
+"username": "TS1210",
+"email": "test.staff@example.com",
+"role": "kasir"
+}
+}
 }
 
 Business Rules:
+
 - Hanya Admin yang dapat memperbarui data staff.
 - Endpoint hanya dapat memperbarui akun dengan role kasir.
 - Field yang dapat diperbarui: name, username, dan email.
@@ -1619,13 +1661,13 @@ Business Rules:
 - Staff tidak dihapus dari database melalui proses update.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role atau CSRF tidak valid.
 - 404: Staff tidak ditemukan.
 - 409: Username atau email sudah digunakan.
 - 422: Input tidak valid.
 - 500: Kesalahan server.
-
 
 ## Update Staff Status
 
@@ -1639,31 +1681,32 @@ Content-Type: application/json
 Request Body (Deactivate Staff):
 
 {
-    "id": 4,
-    "is_active": false
+"id": 4,
+"is_active": false
 }
 
 Request Body (Reactivate Staff):
 
 {
-    "id": 4,
-    "is_active": true
+"id": 4,
+"is_active": true
 }
 
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Status staff berhasil diperbarui.",
-    "data": {
-        "staff": {
-            "id": 4,
-            "is_active": false
-        }
-    }
+"status": "success",
+"message": "Status staff berhasil diperbarui.",
+"data": {
+"staff": {
+"id": 4,
+"is_active": false
+}
+}
 }
 
 Business Rules:
+
 - Hanya Admin yang dapat mengubah status staff.
 - Endpoint hanya dapat mengubah status akun dengan role kasir.
 - is_active bernilai true untuk akun aktif dan false untuk akun nonaktif.
@@ -1673,13 +1716,13 @@ Business Rules:
 - Staff yang dinonaktifkan tidak dapat menggunakan sesi login lama.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role atau CSRF tidak valid.
 - 404: Staff tidak ditemukan.
 - 409: Staff masih memiliki shift aktif sehingga tidak dapat dinonaktifkan.
 - 422: Input tidak valid.
 - 500: Kesalahan server.
-
 
 ## Reset Staff Password
 
@@ -1693,26 +1736,28 @@ Content-Type: application/json
 Request Body:
 
 {
-    "id": 4
+"id": 4
 }
 
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Link reset password berhasil dikirim ke email staff.",
-    "data": {
-        "staff": {
-            "id": 4,
-            "name": "Test Staff Updated"
-        }
-    }
+"status": "success",
+"message": "Link reset password berhasil dikirim ke email staff.",
+"data": {
+"staff": {
+"id": 4,
+"name": "Test Staff Updated"
+}
+}
 }
 
 Validation Rules:
+
 - id: wajib diisi dan harus berupa ID staff yang valid.
 
 Business Rules:
+
 - Hanya Admin yang dapat meminta reset password staff.
 - Reset password hanya berlaku untuk akun dengan role kasir.
 - Akun staff harus dalam kondisi aktif.
@@ -1730,6 +1775,7 @@ Business Rules:
 - Admin tidak dapat melihat password baru milik staff.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role atau CSRF tidak valid.
 - 404: Staff tidak ditemukan.
@@ -1747,6 +1793,7 @@ Role: Admin, Kasir
 CSRF Token: Not required
 
 Query Parameters:
+
 - date_from: string, optional. Tanggal awal dengan format YYYY-MM-DD.
 - date_to: string, optional. Tanggal akhir dengan format YYYY-MM-DD.
 - status: string, optional. Filter status shift.
@@ -1755,28 +1802,29 @@ Query Parameters:
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Riwayat shift berhasil diambil.",
-    "data": {
-        "shifts": [
-            {
-                "id": 1,
-                "staff_id": 2,
-                "staff_name": "Dimas Saputra",
-                "username": "DS1708",
-                "started_at": "2026-12-06 03:53:00",
-                "ended_at": null,
-                "status": "active",
-                "total_transactions": 1,
-                "total_revenue": 32000,
-                "total_qris": 32000,
-                "total_cash": 0
-            }
-        ]
-    }
+"status": "success",
+"message": "Riwayat shift berhasil diambil.",
+"data": {
+"shifts": [
+{
+"id": 1,
+"staff_id": 2,
+"staff_name": "Dimas Saputra",
+"username": "DS1708",
+"started_at": "2026-12-06 03:53:00",
+"ended_at": null,
+"status": "active",
+"total_transactions": 1,
+"total_revenue": 32000,
+"total_qris": 32000,
+"total_cash": 0
+}
+]
+}
 }
 
 Business Rules:
+
 - Admin dapat melihat riwayat shift seluruh kasir.
 - Admin dapat memfilter riwayat berdasarkan staff_id.
 - Kasir hanya dapat melihat riwayat shift miliknya sendiri.
@@ -1788,11 +1836,11 @@ Business Rules:
 - Endpoint hanya membaca data dan tidak mengubah status shift.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role tidak memiliki hak akses.
 - 422: Parameter filter tidak valid.
 - 500: Kesalahan server.
-
 
 ## Transaction History
 
@@ -1803,6 +1851,7 @@ Role: Admin, Kasir
 CSRF Token: Not required
 
 Query Parameters:
+
 - search: string, optional. Mencari berdasarkan nomor pesanan, nama kasir, atau username.
 - date_from: string, optional. Tanggal awal dengan format YYYY-MM-DD.
 - date_to: string, optional. Tanggal akhir dengan format YYYY-MM-DD.
@@ -1815,36 +1864,37 @@ Query Parameters:
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Riwayat transaksi berhasil diambil.",
-    "data": {
-        "pagination": {
-            "total": 2,
-            "page": 1,
-            "per_page": 10,
-            "total_pages": 1
-        },
-        "transactions": [
-            {
-                "id": 1,
-                "no_pesanan": "TRX-001",
-                "tanggal": "2026-12-06 10:00:00",
-                "cashier": {
-                    "id": 2,
-                    "username": "DS1708",
-                    "name": "Dimas Saputra"
-                },
-                "shift_id": 1,
-                "total_harga": 32000,
-                "metode_bayar": "QRIS",
-                "status": "lunas",
-                "paid_at": "2026-12-06 10:05:00"
-            }
-        ]
-    }
+"status": "success",
+"message": "Riwayat transaksi berhasil diambil.",
+"data": {
+"pagination": {
+"total": 2,
+"page": 1,
+"per_page": 10,
+"total_pages": 1
+},
+"transactions": [
+{
+"id": 1,
+"no_pesanan": "TRX-001",
+"tanggal": "2026-12-06 10:00:00",
+"cashier": {
+"id": 2,
+"username": "DS1708",
+"name": "Dimas Saputra"
+},
+"shift_id": 1,
+"total_harga": 32000,
+"metode_bayar": "QRIS",
+"status": "lunas",
+"paid_at": "2026-12-06 10:05:00"
+}
+]
+}
 }
 
 Business Rules:
+
 - Admin dapat melihat transaksi seluruh kasir.
 - Admin dapat memfilter transaksi berdasarkan staff_id.
 - Kasir hanya dapat melihat transaksi miliknya sendiri.
@@ -1861,11 +1911,11 @@ Business Rules:
 - Endpoint hanya membaca data dan tidak mengubah transaksi.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Role tidak memiliki hak akses.
 - 422: Parameter filter atau pagination tidak valid.
 - 500: Kesalahan server.
-
 
 ## Admin Dashboard
 
@@ -1876,49 +1926,51 @@ Role: Admin
 CSRF Token: Not required
 
 Query Parameters:
+
 - date: string, optional. Tanggal acuan dashboard dengan format YYYY-MM-DD. Jika tidak diisi, menggunakan tanggal saat ini berdasarkan timezone Asia/Jakarta.
 
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Dashboard berhasil diambil.",
-    "data": {
-        "date": "2026-12-06",
-        "revenue": 32000,
-        "orders": 1,
-        "previous_revenue": 0,
-        "previous_orders": 0,
-        "active_cashiers": 1,
-        "sales_trend": [
-            {
-                "date": "2026-11-30",
-                "revenue": 0,
-                "orders": 0
-            }
-        ],
-        "top_menus": [
-            {
-                "menu_name": "Matcha Latte",
-                "quantity": 1,
-                "revenue": 32000
-            }
-        ],
-        "cashier_performance": [
-            {
-                "staff_code": "DS1708",
-                "cashier_name": "Dimas Saputra",
-                "shift": "03:53 - aktif",
-                "orders": 1,
-                "qris": 32000,
-                "cash": 0,
-                "total": 32000
-            }
-        ]
-    }
+"status": "success",
+"message": "Dashboard berhasil diambil.",
+"data": {
+"date": "2026-12-06",
+"revenue": 32000,
+"orders": 1,
+"previous_revenue": 0,
+"previous_orders": 0,
+"active_cashiers": 1,
+"sales_trend": [
+{
+"date": "2026-11-30",
+"revenue": 0,
+"orders": 0
+}
+],
+"top_menus": [
+{
+"menu_name": "Matcha Latte",
+"quantity": 1,
+"revenue": 32000
+}
+],
+"cashier_performance": [
+{
+"staff_code": "DS1708",
+"cashier_name": "Dimas Saputra",
+"shift": "03:53 - aktif",
+"orders": 1,
+"qris": 32000,
+"cash": 0,
+"total": 32000
+}
+]
+}
 }
 
 Business Rules:
+
 - Endpoint hanya dapat diakses oleh Admin.
 - Dashboard menggunakan tanggal acuan berdasarkan timezone Asia/Jakarta.
 - Pendapatan dan jumlah transaksi dihitung dari transaksi berstatus lunas.
@@ -1931,11 +1983,11 @@ Business Rules:
 - Endpoint hanya membaca data dan tidak mengubah transaksi maupun shift.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Tidak memiliki hak akses Admin.
 - 422: Format tanggal tidak valid atau tanggal acuan berada di masa depan.
 - 500: Kesalahan server.
-
 
 ## Monthly Sales Report
 
@@ -1946,38 +1998,40 @@ Role: Admin
 CSRF Token: Not required
 
 Query Parameters:
+
 - month: string, required. Bulan laporan dengan format YYYY-MM.
 
 Success Response (200):
 
 {
-    "status": "success",
-    "message": "Laporan penjualan bulanan berhasil diambil.",
-    "data": {
-        "month": "2026-12",
-        "through_date": "2026-12-06",
-        "total_transactions": 1,
-        "total_revenue": 32000,
-        "total_qris": 32000,
-        "total_cash": 0,
-        "best_seller": {
-            "menu_name": "Matcha Latte",
-            "total_quantity": 1,
-            "total_revenue": 32000
-        },
-        "daily": [
-            {
-                "date": "2026-12-06",
-                "total_transactions": 1,
-                "total_revenue": 32000,
-                "total_qris": 32000,
-                "total_cash": 0
-            }
-        ]
-    }
+"status": "success",
+"message": "Laporan penjualan bulanan berhasil diambil.",
+"data": {
+"month": "2026-12",
+"through_date": "2026-12-06",
+"total_transactions": 1,
+"total_revenue": 32000,
+"total_qris": 32000,
+"total_cash": 0,
+"best_seller": {
+"menu_name": "Matcha Latte",
+"total_quantity": 1,
+"total_revenue": 32000
+},
+"daily": [
+{
+"date": "2026-12-06",
+"total_transactions": 1,
+"total_revenue": 32000,
+"total_qris": 32000,
+"total_cash": 0
+}
+]
+}
 }
 
 Business Rules:
+
 - Endpoint hanya dapat diakses oleh Admin.
 - Parameter month wajib menggunakan format YYYY-MM.
 - Laporan hanya menghitung transaksi dengan status lunas.
@@ -1992,11 +2046,11 @@ Business Rules:
 - Endpoint hanya membaca data dan tidak mengubah transaksi.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Tidak memiliki hak akses Admin.
 - 422: Format bulan tidak valid atau bulan berada di masa depan.
 - 500: Kesalahan server.
-
 
 ## Export Monthly Report to PDF
 
@@ -2007,6 +2061,7 @@ Role: Admin
 CSRF Token: Not required
 
 Query Parameters:
+
 - month: string, required. Bulan laporan dengan format YYYY-MM.
 
 Example Request:
@@ -2018,10 +2073,12 @@ Success Response (200):
 Content-Type: application/pdf
 
 Response:
+
 - File laporan penjualan bulanan dalam format PDF.
 - Browser dapat menampilkan atau mengunduh file PDF sesuai pengaturan client.
 
 PDF Contents:
+
 - Nama bisnis: Sudut Biru.
 - Periode laporan.
 - Tanggal terakhir data laporan yang dicakup.
@@ -2035,6 +2092,7 @@ PDF Contents:
 - Keterangan bahwa laporan hanya menghitung transaksi lunas.
 
 Business Rules:
+
 - Endpoint hanya dapat diakses oleh Admin.
 - Parameter month wajib menggunakan format YYYY-MM.
 - Laporan hanya menghitung transaksi dengan status lunas.
@@ -2047,6 +2105,7 @@ Business Rules:
 - Endpoint hanya membaca data dan tidak mengubah transaksi.
 
 Error Codes:
+
 - 401: Session tidak valid.
 - 403: Tidak memiliki hak akses Admin.
 - 422: Format bulan tidak valid atau bulan berada di masa depan.

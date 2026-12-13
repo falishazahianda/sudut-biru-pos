@@ -1,27 +1,22 @@
 
 <?php
+require_once __DIR__ . "/../../bootstrap.php";
+require_once __DIR__ . "/../../helpers/mail.php";
 
-require_once __DIR__ . '/../../bootstrap.php';
-require_once __DIR__ . '/../../helpers/mail.php';
-
-requireMethod('POST');
+requireMethod("POST");
 requireAdmin();
 requireCsrf();
 
 $data = getRequestData();
 
 // 1. Validasi ID staff
-$id = filter_var(
-    $data['id'] ?? null,
-    FILTER_VALIDATE_INT
-);
+$id = filter_var($data["id"] ?? null, FILTER_VALIDATE_INT);
 
 if (!$id || $id <= 0) {
-    sendResponse(422, 'error', 'ID staff tidak valid.');
+    sendResponse(422, "error", "ID staff tidak valid.");
 }
 
 try {
-
     // 2. Ambil data staff
     $stmt = $pdo->prepare("
         SELECT id, name, email, role, is_active
@@ -34,28 +29,25 @@ try {
 
     $staff = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$staff || $staff['role'] !== 'kasir') {
-        sendResponse(404, 'error', 'Staff tidak ditemukan.');
+    if (!$staff || $staff["role"] !== "kasir") {
+        sendResponse(404, "error", "Staff tidak ditemukan.");
     }
 
-    if ((int) $staff['is_active'] !== 1) {
+    if ((int) $staff["is_active"] !== 1) {
         sendResponse(
             409,
-            'error',
-            'Tidak dapat mereset password staff nonaktif.'
+            "error",
+            "Tidak dapat mereset password staff nonaktif.",
         );
     }
 
     // 3. Buat token reset
     $token = bin2hex(random_bytes(32));
-    $tokenHash = hash('sha256', $token);
+    $tokenHash = hash("sha256", $token);
 
-    $expiry = (int) ($_ENV['RESET_TOKEN_EXPIRY'] ?? 30);
+    $expiry = (int) ($_ENV["RESET_TOKEN_EXPIRY"] ?? 30);
 
-    $expiresAt = date(
-        'Y-m-d H:i:s',
-        time() + ($expiry * 60)
-    );
+    $expiresAt = date("Y-m-d H:i:s", time() + $expiry * 60);
 
     // 4. Simpan token dan invalidasi token sebelumnya
     $pdo->beginTransaction();
@@ -67,16 +59,16 @@ try {
          FOR UPDATE
     ");
 
-   $stmt->execute([$id]);
-   $lockedStaff = $stmt->fetch(PDO::FETCH_ASSOC);
-   if (
-    !$lockedStaff ||
-    $lockedStaff['role'] !== 'kasir' ||
-    (int) $lockedStaff['is_active'] !== 1)
-    {
-    $pdo->rollBack();
-     sendResponse(404, 'error', 'Staff tidak ditemukan.');
-}
+    $stmt->execute([$id]);
+    $lockedStaff = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (
+        !$lockedStaff ||
+        $lockedStaff["role"] !== "kasir" ||
+        (int) $lockedStaff["is_active"] !== 1
+    ) {
+        $pdo->rollBack();
+        sendResponse(404, "error", "Staff tidak ditemukan.");
+    }
 
     // 5. Batasi permintaan satu kali per menit
     $stmt = $pdo->prepare("
@@ -94,8 +86,8 @@ try {
 
         sendResponse(
             429,
-            'error',
-            'Permintaan reset password terlalu sering. Silakan coba kembali nanti.'
+            "error",
+            "Permintaan reset password terlalu sering. Silakan coba kembali nanti.",
         );
     }
 
@@ -116,56 +108,45 @@ try {
         VALUES (?, ?, ?)
     ");
 
-    $stmt->execute([
-        $id,
-        $tokenHash,
-        $expiresAt
-    ]);
+    $stmt->execute([$id, $tokenHash, $expiresAt]);
 
     $resetId = (int) $pdo->lastInsertId();
 
     $pdo->commit();
 
     // 8. Buat link reset
-    $resetUrl = $_ENV['RESET_PASSWORD_URL'] ?? '';
+    $resetUrl = $_ENV["RESET_PASSWORD_URL"] ?? "";
 
-    if ($resetUrl === '') {
-        throw new RuntimeException(
-            'RESET_PASSWORD_URL belum dikonfigurasi.'
-        );
+    if ($resetUrl === "") {
+        throw new RuntimeException("RESET_PASSWORD_URL belum dikonfigurasi.");
     }
 
-    $resetLink = $resetUrl
-        . '?token=' . urlencode($token);
+    $resetLink = $resetUrl . "?token=" . urlencode($token);
 
     // 9. Kirim email
     $emailSent = sendResetPasswordEmail(
-        $staff['email'],
-        $staff['name'],
-        $resetLink
+        $staff["email"],
+        $staff["name"],
+        $resetLink,
     );
 
     if (!$emailSent) {
-        throw new RuntimeException(
-            'Email reset password gagal dikirim.'
-        );
+        throw new RuntimeException("Email reset password gagal dikirim.");
     }
 
     // 10. Response sukses
     sendResponse(
         200,
-        'success',
-        'Link reset password berhasil dikirim ke email staff.',
+        "success",
+        "Link reset password berhasil dikirim ke email staff.",
         [
-            'staff' => [
-                'id' => (int) $staff['id'],
-                'name' => $staff['name']
-            ]
-        ]
+            "staff" => [
+                "id" => (int) $staff["id"],
+                "name" => $staff["name"],
+            ],
+        ],
     );
-
 } catch (Throwable $e) {
-
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
@@ -182,20 +163,17 @@ try {
             ");
 
             $stmt->execute([$resetId]);
-
         } catch (Throwable $cleanupError) {
-            error_log('Reset token cleanup failed.');
+            error_log("Reset token cleanup failed.");
         }
     }
 
-    error_log(
-        'Staff password reset request failed: ' .
-        $e->getMessage()
-);
+    error_log("Staff password reset request failed: " . $e->getMessage());
 
     sendResponse(
         500,
-        'error',
-        'Terjadi kesalahan saat mengirim link reset password.'
+        "error",
+        "Terjadi kesalahan saat mengirim link reset password.",
     );
 }
+

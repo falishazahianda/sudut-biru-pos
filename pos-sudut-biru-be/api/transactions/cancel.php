@@ -1,15 +1,14 @@
 
 <?php
+require_once __DIR__ . "/../../bootstrap.php";
 
-require_once __DIR__ . '/../../bootstrap.php';
-
-requireMethod('POST');
+requireMethod("POST");
 
 $user = requireCashier();
 
 requireCsrf();
 
-$userId = (int) $user['id'];
+$userId = (int) $user["id"];
 $data = getRequestData();
 
 // =====================================================
@@ -17,17 +16,13 @@ $data = getRequestData();
 // =====================================================
 
 $transactionId = filter_var(
-    $data['transaction_id'] ?? null,
+    $data["transaction_id"] ?? null,
     FILTER_VALIDATE_INT,
-    ['options' => ['min_range' => 1]]
+    ["options" => ["min_range" => 1]],
 );
 
 if ($transactionId === false) {
-    sendResponse(
-        422,
-        'error',
-        'ID transaksi tidak valid.'
-    );
+    sendResponse(422, "error", "ID transaksi tidak valid.");
 }
 
 // =====================================================
@@ -35,7 +30,6 @@ if ($transactionId === false) {
 // =====================================================
 
 try {
-
     $pdo->beginTransaction();
 
     // Lock dan validasi akun kasir
@@ -60,18 +54,13 @@ try {
 
     if (
         !$cashier ||
-        !(bool) $cashier['is_active'] ||
-        $cashier['role'] !== 'kasir' ||
-        (int) $cashier['session_version'] !==
-            (int) $user['session_version']
+        !(bool) $cashier["is_active"] ||
+        $cashier["role"] !== "kasir" ||
+        (int) $cashier["session_version"] !== (int) $user["session_version"]
     ) {
         $pdo->rollBack();
 
-        sendResponse(
-            401,
-            'error',
-            'Session kasir tidak valid.'
-        );
+        sendResponse(401, "error", "Session kasir tidak valid.");
     }
 
     // =================================================
@@ -87,25 +76,17 @@ try {
         FOR UPDATE
     ");
 
-    $stmt->execute([
-        $cashier['shift_id'],
-        $userId
-    ]);
+    $stmt->execute([$cashier["shift_id"], $userId]);
 
     $shift = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$shift) {
-
         $pdo->rollBack();
 
-        sendResponse(
-            409,
-            'error',
-            'Anda tidak memiliki shift aktif.'
-        );
+        sendResponse(409, "error", "Anda tidak memiliki shift aktif.");
     }
 
-    $shiftId = (int) $shift['id'];
+    $shiftId = (int) $shift["id"];
 
     // =================================================
     // 4. LOCK TRANSAKSI
@@ -126,22 +107,17 @@ try {
         FOR UPDATE
     ");
 
-    $stmt->execute([
-        $transactionId,
-        $userId,
-        $shiftId
-    ]);
+    $stmt->execute([$transactionId, $userId, $shiftId]);
 
     $transaction = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$transaction) {
-
         $pdo->rollBack();
 
         sendResponse(
             404,
-            'error',
-            'Transaksi tidak ditemukan pada shift Anda.'
+            "error",
+            "Transaksi tidak ditemukan pada shift Anda.",
         );
     }
 
@@ -149,26 +125,23 @@ try {
     // 5. VALIDASI STATUS TRANSAKSI
     // =================================================
 
-    if ($transaction['status'] === 'lunas') {
-
+    if ($transaction["status"] === "lunas") {
         $pdo->rollBack();
 
         sendResponse(
             409,
-            'error',
-            'Transaksi yang sudah lunas tidak dapat dibatalkan.'
+            "error",
+            "Transaksi yang sudah lunas tidak dapat dibatalkan.",
         );
     }
 
-    $alreadyCancelled =
-        $transaction['status'] === 'batal';
+    $alreadyCancelled = $transaction["status"] === "batal";
 
     // =================================================
     // 6. UPDATE STATUS TRANSAKSI
     // =================================================
 
     if (!$alreadyCancelled) {
-
         $stmt = $pdo->prepare("
             UPDATE transactions
             SET status = 'batal'
@@ -179,30 +152,19 @@ try {
         $stmt->execute([$transactionId]);
 
         if ($stmt->rowCount() !== 1) {
-            throw new RuntimeException(
-                'Status transaksi gagal diperbarui.'
-            );
+            throw new RuntimeException("Status transaksi gagal diperbarui.");
         }
     }
 
     $pdo->commit();
-
 } catch (Throwable $e) {
-
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
 
-    error_log(
-        'Cancel transaction failed: ' .
-        $e->getMessage()
-    );
+    error_log("Cancel transaction failed: " . $e->getMessage());
 
-    sendResponse(
-        500,
-        'error',
-        'Terjadi kesalahan saat membatalkan transaksi.'
-    );
+    sendResponse(500, "error", "Terjadi kesalahan saat membatalkan transaksi.");
 }
 
 // =====================================================
@@ -211,32 +173,30 @@ try {
 
 sendResponse(
     200,
-    'success',
+    "success",
     $alreadyCancelled
-        ? 'Transaksi sudah dibatalkan.'
-        : 'Transaksi berhasil dibatalkan.',
+        ? "Transaksi sudah dibatalkan."
+        : "Transaksi berhasil dibatalkan.",
     [
-        'transaction' => [
-            'id' => $transactionId,
-            'no_pesanan' =>
-                $transaction['no_pesanan'],
+        "transaction" => [
+            "id" => $transactionId,
+            "no_pesanan" => $transaction["no_pesanan"],
 
-            'shift_id' => $shiftId,
+            "shift_id" => $shiftId,
 
-            'cashier' => [
-                'username' => $cashier['username'],
-                'name' => $transaction['cashier_name']
+            "cashier" => [
+                "username" => $cashier["username"],
+                "name" => $transaction["cashier_name"],
             ],
 
-            'total_harga' =>
-                (int) $transaction['total_harga'],
+            "total_harga" => (int) $transaction["total_harga"],
 
-            'metode_bayar' =>
-                $transaction['metode_bayar'],
+            "metode_bayar" => $transaction["metode_bayar"],
 
-            'status' => 'batal'
+            "status" => "batal",
         ],
 
-        'already_cancelled' => $alreadyCancelled
-    ]
+        "already_cancelled" => $alreadyCancelled,
+    ],
 );
+

@@ -19,10 +19,10 @@ Repository ini berisi frontend. Pemrosesan data, autentikasi, dan penyimpanan da
 
 ## Pengguna
 
-| Peran | Hak akses utama |
-| --- | --- |
+| Peran | Hak akses utama                                                          |
+| ----- | ------------------------------------------------------------------------ |
 | Admin | Dashboard, master menu, persediaan, laporan, dan pengelolaan akun kasir. |
-| Kasir | Shift, pemilihan menu, transaksi, pembayaran, struk, dan riwayat. |
+| Kasir | Shift, pemilihan menu, transaksi, pembayaran, struk, dan riwayat.        |
 
 Aplikasi tidak menyediakan registrasi publik. Akun kasir dibuat admin melalui Kelola staf. Akun admin awal disiapkan melalui proses setup backend/database.
 
@@ -62,16 +62,16 @@ Penonaktifan menu menggunakan soft delete. Menu tidak lagi ditawarkan kepada kas
 
 ## Teknologi
 
-| Teknologi | Penggunaan |
-| --- | --- |
-| HTML5 | Struktur halaman dan form. |
-| CSS | Tampilan, layout, dan responsivitas. |
-| Bootstrap 5 | Komponen dasar antarmuka. |
-| JavaScript | Interaksi DOM, validasi, dan pengambilan data. |
-| Fetch API | Komunikasi dengan backend. |
-| Chart.js | Grafik penjualan pada dashboard. |
-| Font Awesome / Bootstrap Icons | Ikon antarmuka. |
-| PHP dan MySQL/MariaDB | Pemrosesan serta penyimpanan data pada repository backend. |
+| Teknologi                      | Penggunaan                                                 |
+| ------------------------------ | ---------------------------------------------------------- |
+| HTML5                          | Struktur halaman dan form.                                 |
+| CSS                            | Tampilan, layout, dan responsivitas.                       |
+| Bootstrap 5                    | Komponen dasar antarmuka.                                  |
+| JavaScript                     | Interaksi DOM, validasi, dan pengambilan data.             |
+| Fetch API                      | Komunikasi dengan backend.                                 |
+| Chart.js                       | Grafik penjualan pada dashboard.                           |
+| Font Awesome / Bootstrap Icons | Ikon antarmuka.                                            |
+| PHP dan MySQL/MariaDB          | Pemrosesan serta penyimpanan data pada repository backend. |
 
 Sebagian pustaka, ikon, dan font dimuat melalui CDN sehingga membutuhkan koneksi internet.
 
@@ -207,19 +207,19 @@ Agar transaksi kasir terlihat pada admin, keduanya harus menggunakan backend/dat
 
 ## Panduan Pengujian Manual
 
-| Bagian | Skenario yang diperiksa |
-| --- | --- |
-| Login | Akun valid masuk; akun atau peran tidak sesuai ditolak. |
-| Hak akses | Pengguna hanya dapat menggunakan fitur sesuai perannya. |
-| Master menu | Tambah, cari, filter, edit, nonaktifkan, dan aktifkan kembali. |
-| Foto menu | Foto tetap tersedia setelah halaman dimuat ulang. |
-| Kasir | Buka shift, pilih menu tersedia, buat transaksi, dan selesaikan pembayaran. |
-| Integrasi | Transaksi lunas tercermin pada laporan dan persediaan terkait. |
-| Laporan | Pilih bulan, unduh PDF, dan periksa isinya. |
-| Kelola staf | Tambah/edit akun, ubah status, dan reset sandi sementara. |
-| Profil | Identitas sesuai dengan akun yang sedang login. |
-| Pemulihan sandi | Email diterima dan tautan reset dapat digunakan. |
-| Responsif | Halaman dapat digunakan pada desktop dan layar kecil. |
+| Bagian          | Skenario yang diperiksa                                                     |
+| --------------- | --------------------------------------------------------------------------- |
+| Login           | Akun valid masuk; akun atau peran tidak sesuai ditolak.                     |
+| Hak akses       | Pengguna hanya dapat menggunakan fitur sesuai perannya.                     |
+| Master menu     | Tambah, cari, filter, edit, nonaktifkan, dan aktifkan kembali.              |
+| Foto menu       | Foto tetap tersedia setelah halaman dimuat ulang.                           |
+| Kasir           | Buka shift, pilih menu tersedia, buat transaksi, dan selesaikan pembayaran. |
+| Integrasi       | Transaksi lunas tercermin pada laporan dan persediaan terkait.              |
+| Laporan         | Pilih bulan, unduh PDF, dan periksa isinya.                                 |
+| Kelola staf     | Tambah/edit akun, ubah status, dan reset sandi sementara.                   |
+| Profil          | Identitas sesuai dengan akun yang sedang login.                             |
+| Pemulihan sandi | Email diterima dan tautan reset dapat digunakan.                            |
+| Responsif       | Halaman dapat digunakan pada desktop dan layar kecil.                       |
 
 Tabel ini merupakan panduan pengujian, bukan pernyataan bahwa seluruh skenario telah lulus pada setiap lingkungan.
 
@@ -233,15 +233,15 @@ Tabel ini merupakan panduan pengujian, bukan pernyataan bahwa seluruh skenario t
 
 ## Pemecahan Masalah
 
-| Masalah | Hal yang diperiksa |
-| --- | --- |
-| API 404 | Lokasi folder backend dan `API_BASE_URL`. |
-| Koneksi database ditolak | Status MySQL, host, port, dan kredensial `.env`. |
-| Login gagal | Username, password, peran, serta status aktif akun pada database. |
-| Menu tidak bisa dipilih | Status shift, ketersediaan stok/resep, dan pesan API. |
-| Tampilan belum berubah | Simpan file, lalu lakukan hard refresh dengan `Ctrl + F5`. |
-| Email belum diterima | Konfigurasi SMTP, folder spam, dan log backend. |
-| Unduh PDF gagal | Dependensi Composer dan respons endpoint ekspor. |
+| Masalah                  | Hal yang diperiksa                                                |
+| ------------------------ | ----------------------------------------------------------------- |
+| API 404                  | Lokasi folder backend dan `API_BASE_URL`.                         |
+| Koneksi database ditolak | Status MySQL, host, port, dan kredensial `.env`.                  |
+| Login gagal              | Username, password, peran, serta status aktif akun pada database. |
+| Menu tidak bisa dipilih  | Status shift, ketersediaan stok/resep, dan pesan API.             |
+| Tampilan belum berubah   | Simpan file, lalu lakukan hard refresh dengan `Ctrl + F5`.        |
+| Email belum diterima     | Konfigurasi SMTP, folder spam, dan log backend.                   |
+| Unduh PDF gagal          | Dependensi Composer dan respons endpoint ekspor.                  |
 
 ## Pembagian Tanggung Jawab
 
@@ -258,4 +258,3 @@ Nama/NIM serta rincian kontribusi masing-masing anggota dicantumkan pada laporan
 - Chart.js: https://www.chartjs.org/
 - Font Awesome: https://fontawesome.com/
 - Bootstrap Icons: https://icons.getbootstrap.com/
-

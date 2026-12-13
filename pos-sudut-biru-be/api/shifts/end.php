@@ -1,18 +1,16 @@
 
 <?php
+require_once __DIR__ . "/../../bootstrap.php";
 
-require_once __DIR__ . '/../../bootstrap.php';
-
-requireMethod('POST');
+requireMethod("POST");
 
 $user = requireCashier();
 
 requireCsrf();
 
-$userId = (int) $user['id'];
+$userId = (int) $user["id"];
 
 try {
-
     $pdo->beginTransaction();
 
     // 1. Lock dan validasi akun kasir
@@ -35,18 +33,13 @@ try {
 
     if (
         !$cashier ||
-        !(bool) $cashier['is_active'] ||
-        $cashier['role'] !== 'kasir' ||
-        (int) $cashier['session_version'] !==
-            (int) $user['session_version']
+        !(bool) $cashier["is_active"] ||
+        $cashier["role"] !== "kasir" ||
+        (int) $cashier["session_version"] !== (int) $user["session_version"]
     ) {
         $pdo->rollBack();
 
-        sendResponse(
-            401,
-            'error',
-            'Session kasir tidak valid.'
-        );
+        sendResponse(401, "error", "Session kasir tidak valid.");
     }
 
     // 2. Cari shift aktif milik kasir
@@ -67,17 +60,12 @@ try {
     $shift = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$shift) {
-
         $pdo->rollBack();
 
-        sendResponse(
-            409,
-            'error',
-            'Anda tidak memiliki shift aktif.'
-        );
+        sendResponse(409, "error", "Anda tidak memiliki shift aktif.");
     }
 
-    $shiftId = (int) $shift['id'];
+    $shiftId = (int) $shift["id"];
 
     // 3. Cek transaksi yang belum dibayar
     $stmt = $pdo->prepare("
@@ -92,16 +80,15 @@ try {
     $pending = (int) $stmt->fetchColumn();
 
     if ($pending > 0) {
-
         $pdo->rollBack();
 
         sendResponse(
             409,
-            'error',
-            'Selesaikan atau batalkan transaksi sebelum mengakhiri shift.',
+            "error",
+            "Selesaikan atau batalkan transaksi sebelum mengakhiri shift.",
             [
-                'pending_transactions' => $pending
-            ]
+                "pending_transactions" => $pending,
+            ],
         );
     }
 
@@ -139,12 +126,9 @@ try {
     $summary = $stmt->fetch(PDO::FETCH_ASSOC);
 
     // 5. Tentukan jam selesai shift
-    $now = new DateTimeImmutable(
-        'now',
-        new DateTimeZone('Asia/Jakarta')
-    );
+    $now = new DateTimeImmutable("now", new DateTimeZone("Asia/Jakarta"));
 
-    $jamSelesai = $now->format('H:i:s');
+    $jamSelesai = $now->format("H:i:s");
 
     // 6. Selesaikan shift
     $stmt = $pdo->prepare("
@@ -155,10 +139,7 @@ try {
         WHERE id = ?
     ");
 
-    $stmt->execute([
-        $jamSelesai,
-        $shiftId
-    ]);
+    $stmt->execute([$jamSelesai, $shiftId]);
 
     // 7. Kosongkan referensi shift aktif kasir
     $stmt = $pdo->prepare("
@@ -170,58 +151,42 @@ try {
     $stmt->execute([$userId]);
 
     $pdo->commit();
-
 } catch (Throwable $e) {
-
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
 
-    error_log(
-        'End shift failed: ' . $e->getMessage()
-    );
+    error_log("End shift failed: " . $e->getMessage());
 
-    sendResponse(
-        500,
-        'error',
-        'Terjadi kesalahan saat mengakhiri shift.'
-    );
+    sendResponse(500, "error", "Terjadi kesalahan saat mengakhiri shift.");
 }
 
 // 8. Response
-sendResponse(
-    200,
-    'success',
-    'Shift berhasil diselesaikan.',
-    [
-        'cashier' => [
-            'username' => $cashier['username'],
-            'name' => $cashier['name']
-        ],
+sendResponse(200, "success", "Shift berhasil diselesaikan.", [
+    "cashier" => [
+        "username" => $cashier["username"],
+        "name" => $cashier["name"],
+    ],
 
-        'has_active_shift' => false,
-        'can_transact' => false,
+    "has_active_shift" => false,
+    "can_transact" => false,
 
-        'shift' => [
-            'id' => $shiftId,
-            'tanggal' => $shift['tanggal'],
-            'jam_mulai' => $shift['jam_mulai'],
-            'jam_selesai' => $jamSelesai,
-            'status' => 'selesai'
-        ],
+    "shift" => [
+        "id" => $shiftId,
+        "tanggal" => $shift["tanggal"],
+        "jam_mulai" => $shift["jam_mulai"],
+        "jam_selesai" => $jamSelesai,
+        "status" => "selesai",
+    ],
 
-        'summary' => [
-            'total_transactions' =>
-                (int) $summary['total_transactions'],
+    "summary" => [
+        "total_transactions" => (int) $summary["total_transactions"],
 
-            'total_sales' =>
-                (int) $summary['total_sales'],
+        "total_sales" => (int) $summary["total_sales"],
 
-            'total_tunai' =>
-                (int) $summary['total_tunai'],
+        "total_tunai" => (int) $summary["total_tunai"],
 
-            'total_qris' =>
-                (int) $summary['total_qris']
-        ]
-    ]
-);
+        "total_qris" => (int) $summary["total_qris"],
+    ],
+]);
+

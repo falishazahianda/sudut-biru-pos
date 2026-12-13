@@ -1,9 +1,8 @@
 
 <?php
+require_once __DIR__ . "/../../bootstrap.php";
 
-require_once __DIR__ . '/../../bootstrap.php';
-
-requireMethod('POST');
+requireMethod("POST");
 
 // 1. Validasi session dan CSRF
 $user = requireLogin(true);
@@ -11,9 +10,9 @@ requireCsrf();
 
 $data = getRequestData();
 
-$currentPassword = $data['current_password'] ?? '';
-$newPassword = $data['new_password'] ?? '';
-$confirmPassword = $data['confirm_password'] ?? '';
+$currentPassword = $data["current_password"] ?? "";
+$newPassword = $data["new_password"] ?? "";
+$confirmPassword = $data["confirm_password"] ?? "";
 
 // 2. Validasi tipe input
 if (
@@ -21,16 +20,12 @@ if (
     !is_string($newPassword) ||
     !is_string($confirmPassword)
 ) {
-    sendResponse(422, 'error', 'Format password tidak valid.');
+    sendResponse(422, "error", "Format password tidak valid.");
 }
 
 // 3. Validasi kelengkapan input
-if (
-    $currentPassword === '' ||
-    $newPassword === '' ||
-    $confirmPassword === ''
-) {
-    sendResponse(422, 'error', 'Semua kolom password wajib diisi.');
+if ($currentPassword === "" || $newPassword === "" || $confirmPassword === "") {
+    sendResponse(422, "error", "Semua kolom password wajib diisi.");
 }
 
 // 4. Validasi password baru
@@ -41,21 +36,16 @@ if (
 ) {
     sendResponse(
         422,
-        'error',
-        'Password baru harus terdiri dari 8 sampai 72 byte tanpa karakter null.'
+        "error",
+        "Password baru harus terdiri dari 8 sampai 72 byte tanpa karakter null.",
     );
 }
 
 if ($newPassword !== $confirmPassword) {
-    sendResponse(
-        422,
-        'error',
-        'Konfirmasi password tidak sesuai.'
-    );
+    sendResponse(422, "error", "Konfirmasi password tidak sesuai.");
 }
 
 try {
-
     $pdo->beginTransaction();
 
     // 5. Ambil password dan kunci akun
@@ -66,56 +56,41 @@ try {
         FOR UPDATE
     ");
 
-    $stmt->execute([$user['id']]);
+    $stmt->execute([$user["id"]]);
 
     $account = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (
         !$account ||
-        (int) $account['session_version'] !==
-        (int) $_SESSION['session_version']
+        (int) $account["session_version"] !== (int) $_SESSION["session_version"]
     ) {
         $pdo->rollBack();
 
-        sendResponse(401, 'error', 'Session tidak valid.');
+        sendResponse(401, "error", "Session tidak valid.");
     }
 
     // 6. Verifikasi password lama
-    if (!password_verify(
-        $currentPassword,
-        $account['password_hash']
-    )) {
+    if (!password_verify($currentPassword, $account["password_hash"])) {
         $pdo->rollBack();
 
-        sendResponse(
-            422,
-            'error',
-            'Password lama tidak sesuai.'
-        );
+        sendResponse(422, "error", "Password lama tidak sesuai.");
     }
 
     // 7. Password baru harus berbeda
-    if (password_verify(
-        $newPassword,
-        $account['password_hash']
-    )) {
+    if (password_verify($newPassword, $account["password_hash"])) {
         $pdo->rollBack();
 
         sendResponse(
             422,
-            'error',
-            'Password baru harus berbeda dari password lama.'
+            "error",
+            "Password baru harus berbeda dari password lama.",
         );
     }
 
     // 8. Hash password baru
-    $passwordHash = password_hash(
-        $newPassword,
-        PASSWORD_DEFAULT
-    );
+    $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
 
-    $newSessionVersion =
-        (int) $account['session_version'] + 1;
+    $newSessionVersion = (int) $account["session_version"] + 1;
 
     // 9. Update password
     $stmt = $pdo->prepare("
@@ -126,11 +101,7 @@ try {
         WHERE id = ?
     ");
 
-    $stmt->execute([
-        $passwordHash,
-        $newSessionVersion,
-        $user['id']
-    ]);
+    $stmt->execute([$passwordHash, $newSessionVersion, $user["id"]]);
 
     // 10. Nonaktifkan token reset password lama
     $stmt = $pdo->prepare("
@@ -140,36 +111,26 @@ try {
         AND used_at IS NULL
     ");
 
-    $stmt->execute([$user['id']]);
+    $stmt->execute([$user["id"]]);
 
     $pdo->commit();
 
     // 11. Perbarui session perangkat saat ini
     session_regenerate_id(true);
 
-    $_SESSION['session_version'] = $newSessionVersion;
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    $_SESSION["session_version"] = $newSessionVersion;
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 
-    sendResponse(
-        200,
-        'success',
-        'Password berhasil diperbarui.',
-        [
-            'csrf_token' => $_SESSION['csrf_token']
-        ]
-    );
-
+    sendResponse(200, "success", "Password berhasil diperbarui.", [
+        "csrf_token" => $_SESSION["csrf_token"],
+    ]);
 } catch (Throwable $e) {
-
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
 
-    error_log('Change password process failed.');
+    error_log("Change password process failed.");
 
-    sendResponse(
-        500,
-        'error',
-        'Terjadi kesalahan saat mengubah password.'
-    );
+    sendResponse(500, "error", "Terjadi kesalahan saat mengubah password.");
 }
+

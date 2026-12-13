@@ -14,10 +14,10 @@ declare(strict_types=1);
  */
 function getMonthlyReportData(PDO $pdo, string $month): array
 {
-    date_default_timezone_set('Asia/Jakarta');
+    date_default_timezone_set("Asia/Jakarta");
 
-    $timezone = new DateTimeZone('Asia/Jakarta');
-    $today = new DateTimeImmutable('today', $timezone);
+    $timezone = new DateTimeZone("Asia/Jakarta");
+    $today = new DateTimeImmutable("today", $timezone);
 
     /*
     |--------------------------------------------------------------------------
@@ -26,34 +26,27 @@ function getMonthlyReportData(PDO $pdo, string $month): array
     */
 
     if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
-        throw new InvalidArgumentException(
-            'Format month harus YYYY-MM.'
-        );
+        throw new InvalidArgumentException("Format month harus YYYY-MM.");
     }
 
-    [$year, $monthNumber] = array_map(
-        'intval',
-        explode('-', $month)
-    );
+    [$year, $monthNumber] = array_map("intval", explode("-", $month));
 
     if ($year < 2000 || !checkdate($monthNumber, 1, $year)) {
-        throw new InvalidArgumentException(
-            'Periode bulan tidak valid.'
-        );
+        throw new InvalidArgumentException("Periode bulan tidak valid.");
     }
 
     $selectedMonth = DateTimeImmutable::createFromFormat(
-        '!Y-m-d',
-        sprintf('%04d-%02d-01', $year, $monthNumber),
-        $timezone
+        "!Y-m-d",
+        sprintf("%04d-%02d-01", $year, $monthNumber),
+        $timezone,
     );
 
     if (
         !$selectedMonth ||
-        $selectedMonth > $today->modify('first day of this month')
+        $selectedMonth > $today->modify("first day of this month")
     ) {
         throw new InvalidArgumentException(
-            'Periode laporan tidak boleh melebihi bulan berjalan.'
+            "Periode laporan tidak boleh melebihi bulan berjalan.",
         );
     }
 
@@ -63,17 +56,16 @@ function getMonthlyReportData(PDO $pdo, string $month): array
     |--------------------------------------------------------------------------
     */
 
-    $startDate = $selectedMonth->format('Y-m-d');
+    $startDate = $selectedMonth->format("Y-m-d");
 
-    $lastDayOfMonth = $selectedMonth->modify('last day of this month');
+    $lastDayOfMonth = $selectedMonth->modify("last day of this month");
 
-    $throughDate = $selectedMonth->format('Y-m') === $today->format('Y-m')
-        ? $today
-        : $lastDayOfMonth;
+    $throughDate =
+        $selectedMonth->format("Y-m") === $today->format("Y-m")
+            ? $today
+            : $lastDayOfMonth;
 
-    $endDateExclusive = $throughDate
-        ->modify('+1 day')
-        ->format('Y-m-d');
+    $endDateExclusive = $throughDate->modify("+1 day")->format("Y-m-d");
 
     /*
     |--------------------------------------------------------------------------
@@ -115,8 +107,8 @@ function getMonthlyReportData(PDO $pdo, string $month): array
     $dailyStmt = $pdo->prepare($dailySql);
 
     $dailyStmt->execute([
-        ':start_date' => $startDate,
-        ':end_date' => $endDateExclusive
+        ":start_date" => $startDate,
+        ":end_date" => $endDateExclusive,
     ]);
 
     $dailyRows = $dailyStmt->fetchAll(PDO::FETCH_ASSOC);
@@ -125,11 +117,11 @@ function getMonthlyReportData(PDO $pdo, string $month): array
 
     foreach ($dailyRows as $row) {
         $days[] = [
-            'date' => (string) $row['transaction_date'],
-            'orders' => (int) $row['orders'],
-            'revenue' => (int) $row['revenue'],
-            'qris' => (int) $row['qris'],
-            'cash' => (int) $row['cash']
+            "date" => (string) $row["transaction_date"],
+            "orders" => (int) $row["orders"],
+            "revenue" => (int) $row["revenue"],
+            "qris" => (int) $row["qris"],
+            "cash" => (int) $row["cash"],
         ];
     }
 
@@ -158,8 +150,8 @@ function getMonthlyReportData(PDO $pdo, string $month): array
     $bestSellerStmt = $pdo->prepare($bestSellerSql);
 
     $bestSellerStmt->execute([
-        ':start_date' => $startDate,
-        ':end_date' => $endDateExclusive
+        ":start_date" => $startDate,
+        ":end_date" => $endDateExclusive,
     ]);
 
     $bestSellerRow = $bestSellerStmt->fetch(PDO::FETCH_ASSOC);
@@ -168,10 +160,10 @@ function getMonthlyReportData(PDO $pdo, string $month): array
 
     if ($bestSellerRow) {
         $bestSeller = [
-            'name' => (string) $bestSellerRow['name'],
-            'qty' => (int) $bestSellerRow['qty'],
-            'revenue' => (int) $bestSellerRow['revenue'],
-            'unit' => 'item'
+            "name" => (string) $bestSellerRow["name"],
+            "qty" => (int) $bestSellerRow["qty"],
+            "revenue" => (int) $bestSellerRow["revenue"],
+            "unit" => "item",
         ];
     }
 
@@ -182,11 +174,11 @@ function getMonthlyReportData(PDO $pdo, string $month): array
     */
 
     return [
-        'month' => $selectedMonth->format('Y-m'),
-        'timezone' => 'Asia/Jakarta',
-        'through_date' => $throughDate->format('Y-m-d'),
-        'complete' => true,
-        'days' => $days,
-        'best_seller' => $bestSeller
+        "month" => $selectedMonth->format("Y-m"),
+        "timezone" => "Asia/Jakarta",
+        "through_date" => $throughDate->format("Y-m-d"),
+        "complete" => true,
+        "days" => $days,
+        "best_seller" => $bestSeller,
     ];
 }

@@ -1,25 +1,28 @@
 
 <?php
+require_once __DIR__ . "/../../bootstrap.php";
 
-require_once __DIR__ . '/../../bootstrap.php';
-
-requireMethod('POST');
+requireMethod("POST");
 requireAdmin();
 requireCsrf();
 
 $data = getRequestData();
 
-$id = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT);
+$id = filter_var($data["id"] ?? null, FILTER_VALIDATE_INT);
 
 if (!$id || $id <= 0) {
-    sendResponse(422, 'error', 'ID staff tidak valid.');
+    sendResponse(422, "error", "ID staff tidak valid.");
 }
 
-if (!array_key_exists('is_active', $data) || !is_bool($data['is_active'])) {
-    sendResponse(422, 'error', 'Status aktif harus berupa boolean true atau false.');
+if (!array_key_exists("is_active", $data) || !is_bool($data["is_active"])) {
+    sendResponse(
+        422,
+        "error",
+        "Status aktif harus berupa boolean true atau false.",
+    );
 }
 
-$isActive = $data['is_active'];
+$isActive = $data["is_active"];
 
 try {
     $pdo->beginTransaction();
@@ -31,17 +34,17 @@ try {
         WHERE id = :id
         FOR UPDATE
     ");
-    $stmt->execute(['id' => $id]);
+    $stmt->execute(["id" => $id]);
 
     $staff = $stmt->fetch();
 
-    if (!$staff || $staff['role'] !== 'kasir') {
+    if (!$staff || $staff["role"] !== "kasir") {
         $pdo->rollBack();
-        sendResponse(404, 'error', 'Staff tidak ditemukan.');
+        sendResponse(404, "error", "Staff tidak ditemukan.");
     }
 
     // Cegah penonaktifan kasir yang masih memiliki shift aktif.
-    if (!$isActive && $staff['is_active'] && $staff['shift_id'] !== null) {
+    if (!$isActive && $staff["is_active"] && $staff["shift_id"] !== null) {
         $shiftStmt = $pdo->prepare("
             SELECT id
             FROM shifts
@@ -50,11 +53,15 @@ try {
             LIMIT 1
             FOR UPDATE
         ");
-        $shiftStmt->execute(['shift_id' => $staff['shift_id']]);
+        $shiftStmt->execute(["shift_id" => $staff["shift_id"]]);
 
         if ($shiftStmt->fetch()) {
             $pdo->rollBack();
-            sendResponse(409, 'error', 'Staff masih memiliki shift aktif. Akhiri shift terlebih dahulu.');
+            sendResponse(
+                409,
+                "error",
+                "Staff masih memiliki shift aktif. Akhiri shift terlebih dahulu.",
+            );
         }
     }
 
@@ -70,28 +77,27 @@ try {
     ");
 
     $update->execute([
-        'is_active' => $isActive ? 1 : 0,
-        'id' => $id
+        "is_active" => $isActive ? 1 : 0,
+        "id" => $id,
     ]);
 
     $pdo->commit();
 
     sendResponse(
         200,
-        'success',
+        "success",
         $isActive
-            ? 'Staff berhasil diaktifkan.'
-            : 'Staff berhasil dinonaktifkan.',
+            ? "Staff berhasil diaktifkan."
+            : "Staff berhasil dinonaktifkan.",
         [
-            'staff' => [
-                'id' => (int) $staff['id'],
-                'name' => $staff['name'],
-                'username' => $staff['username'],
-                'is_active' => $isActive
-            ]
-        ]
+            "staff" => [
+                "id" => (int) $staff["id"],
+                "name" => $staff["name"],
+                "username" => $staff["username"],
+                "is_active" => $isActive,
+            ],
+        ],
     );
-
 } catch (PDOException $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
@@ -99,3 +105,4 @@ try {
 
     throw $e;
 }
+

@@ -13,9 +13,9 @@ Repository ini mencakup frontend dan backend dalam satu proyek. Frontend menanga
 
 ## Pengguna dan Hak Akses
 
-| Peran | Hak akses utama |
-| --- | --- |
-| Admin | Dashboard, master menu, persediaan, laporan, kelola staf, dan profil. |
+| Peran | Hak akses utama                                                                    |
+| ----- | ---------------------------------------------------------------------------------- |
+| Admin | Dashboard, master menu, persediaan, laporan, kelola staf, dan profil.              |
 | Kasir | Shift, katalog menu, keranjang, transaksi, pembayaran, struk, riwayat, dan profil. |
 
 Aplikasi tidak menyediakan registrasi publik. Akun kasir dibuat oleh admin melalui halaman Kelola Staf, sedangkan akun admin awal disiapkan melalui database.
@@ -56,18 +56,18 @@ Menu yang dinonaktifkan tidak lagi ditawarkan kepada kasir, tetapi data historis
 
 ## Teknologi yang Digunakan
 
-| Bagian | Teknologi | Kegunaan |
-| --- | --- | --- |
-| Frontend | HTML5, CSS, Bootstrap 5 | Struktur, tampilan, dan layout responsif. |
-| Frontend | JavaScript, Fetch API | Interaksi, validasi, dan komunikasi dengan API. |
-| Frontend | Chart.js | Visualisasi grafik penjualan. |
-| Frontend | Font Awesome, Bootstrap Icons | Ikon antarmuka. |
-| Backend | PHP native, PDO | REST API, aturan bisnis, dan akses database. |
-| Database | MySQL/MariaDB | Penyimpanan data aplikasi. |
-| Dependensi backend | Composer | Pengelolaan pustaka PHP. |
-| Email | PHPMailer | Pengiriman email pemulihan kata sandi. |
-| Laporan | Dompdf | Pembuatan laporan PDF. |
-| Desain | Figma | Perancangan UI/UX dan prototipe. |
+| Bagian             | Teknologi                     | Kegunaan                                        |
+| ------------------ | ----------------------------- | ----------------------------------------------- |
+| Frontend           | HTML5, CSS, Bootstrap 5       | Struktur, tampilan, dan layout responsif.       |
+| Frontend           | JavaScript, Fetch API         | Interaksi, validasi, dan komunikasi dengan API. |
+| Frontend           | Chart.js                      | Visualisasi grafik penjualan.                   |
+| Frontend           | Font Awesome, Bootstrap Icons | Ikon antarmuka.                                 |
+| Backend            | PHP native, PDO               | REST API, aturan bisnis, dan akses database.    |
+| Database           | MySQL/MariaDB                 | Penyimpanan data aplikasi.                      |
+| Dependensi backend | Composer                      | Pengelolaan pustaka PHP.                        |
+| Email              | PHPMailer                     | Pengiriman email pemulihan kata sandi.          |
+| Laporan            | Dompdf                        | Pembuatan laporan PDF.                          |
+| Desain             | Figma                         | Perancangan UI/UX dan prototipe.                |
 
 Sebagian pustaka, ikon, dan font frontend dimuat melalui CDN sehingga membutuhkan koneksi internet.
 
@@ -226,11 +226,11 @@ Frontend tidak membutuhkan proses build npm. Jalankan aplikasi melalui server we
 
 ## Akun Uji Lokal
 
-| Peran | Username |
-| --- | --- |
+| Peran | Username         |
+| ----- | ---------------- |
 | Admin | `feylisha.admin` |
-| Kasir | `dimas.kasir` |
-| Kasir | `falisha.kasir` |
+| Kasir | `dimas.kasir`    |
+| Kasir | `falisha.kasir`  |
 
 Gunakan kata sandi uji yang tercantum pada komentar bagian `USERS` di [seed.sql](pos-sudut-biru-be/database/seed.sql). Akun tersebut ditujukan untuk pengujian lokal. Gunakan kredensial yang berbeda dan aman pada hosting.
 
@@ -274,21 +274,21 @@ Dokumentasi endpoint, metode HTTP, dan payload tersedia pada [Kontrak REST API](
 
 ## Pengujian Manual
 
-| Modul | Skenario pengujian |
-| --- | --- |
-| Autentikasi | Akun valid berhasil login, akun tidak valid ditolak, dan pengalihan sesuai peran. |
-| Hak akses | Admin dan kasir hanya dapat mengakses fitur sesuai peran masing-masing. |
-| Master Menu | Tambah, cari, filter, edit, unggah foto, nonaktifkan, dan aktifkan kembali menu. |
-| Persediaan | Periksa stok, riwayat pemakaian, dan mutasi setelah restock melalui fitur atau endpoint yang tersedia. |
-| Shift | Buka dan tutup shift kasir. |
-| Transaksi | Validasi keranjang, checkout, konfirmasi pembayaran, dan cetak struk. |
-| Pembatalan | Batalkan pesanan yang menunggu pembayaran dan pastikan stok tidak berkurang. |
-| Integrasi | Transaksi lunas tercermin pada dashboard, laporan, dan persediaan. |
-| Laporan | Pilih bulan, unduh PDF, dan periksa kesesuaian rekap. |
-| Kelola Staf | Tambah/edit akun, ubah status akun, dan reset kata sandi sementara. |
-| Profil | Identitas sesuai dengan akun yang sedang login. |
-| Pemulihan Sandi | Email diterima dan tautan reset dapat digunakan. |
-| Responsivitas | Antarmuka dapat digunakan pada desktop dan layar kecil. |
+| Modul           | Skenario pengujian                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| Autentikasi     | Akun valid berhasil login, akun tidak valid ditolak, dan pengalihan sesuai peran.                      |
+| Hak akses       | Admin dan kasir hanya dapat mengakses fitur sesuai peran masing-masing.                                |
+| Master Menu     | Tambah, cari, filter, edit, unggah foto, nonaktifkan, dan aktifkan kembali menu.                       |
+| Persediaan      | Periksa stok, riwayat pemakaian, dan mutasi setelah restock melalui fitur atau endpoint yang tersedia. |
+| Shift           | Buka dan tutup shift kasir.                                                                            |
+| Transaksi       | Validasi keranjang, checkout, konfirmasi pembayaran, dan cetak struk.                                  |
+| Pembatalan      | Batalkan pesanan yang menunggu pembayaran dan pastikan stok tidak berkurang.                           |
+| Integrasi       | Transaksi lunas tercermin pada dashboard, laporan, dan persediaan.                                     |
+| Laporan         | Pilih bulan, unduh PDF, dan periksa kesesuaian rekap.                                                  |
+| Kelola Staf     | Tambah/edit akun, ubah status akun, dan reset kata sandi sementara.                                    |
+| Profil          | Identitas sesuai dengan akun yang sedang login.                                                        |
+| Pemulihan Sandi | Email diterima dan tautan reset dapat digunakan.                                                       |
+| Responsivitas   | Antarmuka dapat digunakan pada desktop dan layar kecil.                                                |
 
 Tabel tersebut merupakan panduan pengujian, bukan pernyataan bahwa semua skenario telah berhasil pada setiap lingkungan. Hasil pengujian aktual dicatat pada laporan proyek.
 
@@ -304,24 +304,24 @@ Tabel tersebut merupakan panduan pengujian, bukan pernyataan bahwa semua skenari
 
 ## Pemecahan Masalah
 
-| Masalah | Hal yang perlu diperiksa |
-| --- | --- |
-| API 404 | Lokasi folder backend dan konfigurasi `API_BASE_URL`. |
-| Koneksi database gagal | Status MySQL, host, port, dan kredensial `.env`. |
-| Login gagal | Username, kata sandi, status akun, peran, dan sesi pengguna. |
-| Menu tidak dapat dipilih | Status shift, menu, resep, stok, dan respons API. |
-| Tampilan tidak diperbarui | Pastikan file telah disimpan atau diunggah, lalu lakukan hard refresh dengan `Ctrl + F5`. |
-| Data admin dan kasir berbeda | Pastikan kedua halaman menggunakan backend dan database yang sama. |
-| Email tidak diterima | Konfigurasi SMTP, folder spam, log backend, dan dukungan hosting. |
-| Unduh PDF gagal | Dependensi Composer, Dompdf, dan respons endpoint laporan. |
+| Masalah                      | Hal yang perlu diperiksa                                                                  |
+| ---------------------------- | ----------------------------------------------------------------------------------------- |
+| API 404                      | Lokasi folder backend dan konfigurasi `API_BASE_URL`.                                     |
+| Koneksi database gagal       | Status MySQL, host, port, dan kredensial `.env`.                                          |
+| Login gagal                  | Username, kata sandi, status akun, peran, dan sesi pengguna.                              |
+| Menu tidak dapat dipilih     | Status shift, menu, resep, stok, dan respons API.                                         |
+| Tampilan tidak diperbarui    | Pastikan file telah disimpan atau diunggah, lalu lakukan hard refresh dengan `Ctrl + F5`. |
+| Data admin dan kasir berbeda | Pastikan kedua halaman menggunakan backend dan database yang sama.                        |
+| Email tidak diterima         | Konfigurasi SMTP, folder spam, log backend, dan dukungan hosting.                         |
+| Unduh PDF gagal              | Dependensi Composer, Dompdf, dan respons endpoint laporan.                                |
 
 ## Pembagian Tanggung Jawab Pengembangan
 
-| Bagian | Tanggung jawab |
-| --- | --- |
+| Bagian         | Tanggung jawab                                                                          |
+| -------------- | --------------------------------------------------------------------------------------- |
 | Frontend Admin | Antarmuka admin, interaksi halaman, dan integrasi API admin serta autentikasi frontend. |
-| Frontend Kasir | Antarmuka kasir, shift, keranjang, transaksi, struk, riwayat, dan integrasi API kasir. |
-| Backend | REST API, autentikasi dan otorisasi server, database, serta aturan bisnis. |
+| Frontend Kasir | Antarmuka kasir, shift, keranjang, transaksi, struk, riwayat, dan integrasi API kasir.  |
+| Backend        | REST API, autentikasi dan otorisasi server, database, serta aturan bisnis.              |
 
 Rincian anggota dan kontribusi masing-masing dicantumkan dalam laporan kelompok berdasarkan pekerjaan aktual.
 

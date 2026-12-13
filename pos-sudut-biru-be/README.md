@@ -6,25 +6,25 @@ Backend Sudut Biru POS menyediakan REST API untuk operasional satu outlet kafe d
 
 ## Fitur dan aturan bisnis
 
-| Modul | Implementasi backend |
-| --- | --- |
-| Autentikasi | Login menerima username dan kata sandi. Backend membaca peran dari database, membuat sesi, dan mengembalikan peran serta token CSRF. Frontend mengarahkan pengguna ke halaman ganti sandi awal jika diwajibkan, kemudian ke workspace sesuai peran. |
-| Kelola staf | Admin mengelola akun kasir, status akun, dan reset sandi. Kewajiban mengganti sandi mengikuti nilai `must_change_password` pada akun. |
-| Master menu dan resep | Admin mengelola menu, harga, foto, status aktif, serta resep saat menambah menu. Ketersediaan di kasir mempertimbangkan status menu, resep, dan stok bahan. |
-| Inventori | Admin dapat mendaftarkan bahan, mencatat restock, dan melihat riwayat mutasi. Saat transaksi dibayar, kebutuhan bahan mengikuti takaran resep, jumlah pesanan, dan pilihan gula atau es. |
-| Shift dan transaksi | Kasir membuka shift, memvalidasi keranjang, lalu checkout. Transaksi berstatus `menunggu_pembayaran` sampai pembayaran dikonfirmasi. Backend mencatat pelunasan, pengurangan stok, dan mutasi dalam satu transaksi database. QRIS digunakan sebagai simulasi. |
-| Analitik dan laporan | Admin dapat melihat dashboard penjualan, mengambil rekap bulanan, dan mengekspor laporan dalam format PDF. |
+| Modul                 | Implementasi backend                                                                                                                                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Autentikasi           | Login menerima username dan kata sandi. Backend membaca peran dari database, membuat sesi, dan mengembalikan peran serta token CSRF. Frontend mengarahkan pengguna ke halaman ganti sandi awal jika diwajibkan, kemudian ke workspace sesuai peran.           |
+| Kelola staf           | Admin mengelola akun kasir, status akun, dan reset sandi. Kewajiban mengganti sandi mengikuti nilai `must_change_password` pada akun.                                                                                                                         |
+| Master menu dan resep | Admin mengelola menu, harga, foto, status aktif, serta resep saat menambah menu. Ketersediaan di kasir mempertimbangkan status menu, resep, dan stok bahan.                                                                                                   |
+| Inventori             | Admin dapat mendaftarkan bahan, mencatat restock, dan melihat riwayat mutasi. Saat transaksi dibayar, kebutuhan bahan mengikuti takaran resep, jumlah pesanan, dan pilihan gula atau es.                                                                      |
+| Shift dan transaksi   | Kasir membuka shift, memvalidasi keranjang, lalu checkout. Transaksi berstatus `menunggu_pembayaran` sampai pembayaran dikonfirmasi. Backend mencatat pelunasan, pengurangan stok, dan mutasi dalam satu transaksi database. QRIS digunakan sebagai simulasi. |
+| Analitik dan laporan  | Admin dapat melihat dashboard penjualan, mengambil rekap bulanan, dan mengekspor laporan dalam format PDF.                                                                                                                                                    |
 
 ## Struktur backend
 
-| Lokasi | Isi |
-| --- | --- |
-| `api/` | Endpoint autentikasi, staf, menu, inventori, shift, transaksi, dashboard, laporan, dan pemeriksaan koneksi. |
-| `bootstrap.php`, `config/` | Pemuatan lingkungan, konfigurasi CORS, sesi, dan koneksi PDO. |
-| `helpers/` | Fungsi bersama untuk otorisasi, CSRF, permintaan, respons, inventori, dan unggahan. |
-| `database/` | Skema dan data awal untuk instalasi baru. |
-| `uploads/menus/` | File foto menu. Database menyimpan path yang digunakan frontend. |
-| `vendor/` | Dependensi yang dipasang melalui Composer. |
+| Lokasi                     | Isi                                                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `api/`                     | Endpoint autentikasi, staf, menu, inventori, shift, transaksi, dashboard, laporan, dan pemeriksaan koneksi. |
+| `bootstrap.php`, `config/` | Pemuatan lingkungan, konfigurasi CORS, sesi, dan koneksi PDO.                                               |
+| `helpers/`                 | Fungsi bersama untuk otorisasi, CSRF, permintaan, respons, inventori, dan unggahan.                         |
+| `database/`                | Skema dan data awal untuk instalasi baru.                                                                   |
+| `uploads/menus/`           | File foto menu. Database menyimpan path yang digunakan frontend.                                            |
+| `vendor/`                  | Dependensi yang dipasang melalui Composer.                                                                  |
 
 ## Menjalankan aplikasi lokal
 
@@ -69,11 +69,11 @@ Backend Sudut Biru POS menyediakan REST API untuk operasional satu outlet kafe d
 
 Seed menyediakan akun aktif berikut. Gunakan kata sandi uji yang tercantum pada komentar bagian **USERS** di [seed.sql](database/seed.sql). Untuk hosting, gunakan kredensial tersendiri.
 
-| Peran | Username |
-| --- | --- |
+| Peran | Username         |
+| ----- | ---------------- |
 | Admin | `feylisha.admin` |
-| Kasir | `dimas.kasir` |
-| Kasir | `falisha.kasir` |
+| Kasir | `dimas.kasir`    |
+| Kasir | `falisha.kasir`  |
 
 ## Integrasi dengan frontend
 
@@ -83,13 +83,13 @@ Pada POS Kasir, urutan utama adalah `validate-cart.php` → `checkout.php` → `
 
 ## Panduan pengujian manual
 
-| Skenario | Hasil yang diperiksa |
-| --- | --- |
+| Skenario                                     | Hasil yang diperiksa                                                                                                 |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Login admin dan kasir melalui form yang sama | Masing-masing masuk ke workspace sesuai peran akun. Akun dengan kewajiban ganti sandi diarahkan ke form ganti sandi. |
-| Tambah stok sebagai admin | Jumlah bahan bertambah dan mutasi tercatat pada riwayat. |
-| Bayar satu pesanan pada shift kasir | Status menjadi lunas, struk memuat rincian pesanan, dan stok berkurang sesuai resep. |
-| Batalkan pesanan yang menunggu pembayaran | Pesanan berstatus batal dan stok tetap pada jumlah sebelum checkout. |
-| Unduh laporan bulanan | File PDF dapat dibuka dan rekap sesuai bulan yang dipilih. |
-| Minta pemulihan kata sandi | Email berisi tautan ke halaman reset FE pada lingkungan yang sama. |
+| Tambah stok sebagai admin                    | Jumlah bahan bertambah dan mutasi tercatat pada riwayat.                                                             |
+| Bayar satu pesanan pada shift kasir          | Status menjadi lunas, struk memuat rincian pesanan, dan stok berkurang sesuai resep.                                 |
+| Batalkan pesanan yang menunggu pembayaran    | Pesanan berstatus batal dan stok tetap pada jumlah sebelum checkout.                                                 |
+| Unduh laporan bulanan                        | File PDF dapat dibuka dan rekap sesuai bulan yang dipilih.                                                           |
+| Minta pemulihan kata sandi                   | Email berisi tautan ke halaman reset FE pada lingkungan yang sama.                                                   |
 
 Tabel ini menjadi panduan pemeriksaan setelah instalasi. Catat hasil aktual beserta lingkungan pengujian di laporan proyek.

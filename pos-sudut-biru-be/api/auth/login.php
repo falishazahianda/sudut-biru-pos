@@ -1,26 +1,25 @@
 <?php
 
-require_once __DIR__ . '/../../bootstrap.php';
+require_once __DIR__ . "/../../bootstrap.php";
 
 /** @var PDO $pdo */
 
 // 1. Pastikan request menggunakan POST
-requireMethod('POST');
-
+requireMethod("POST");
 
 // 2. Ambil data request
 $data = getRequestData();
 
-$username = $data['username'] ?? '';
-$password = $data['password'] ?? '';
+$username = $data["username"] ?? "";
+$password = $data["password"] ?? "";
 
 if (!is_string($username) || !is_string($password)) {
-    sendResponse(422, 'error', 'Format input tidak valid.');
+    sendResponse(422, "error", "Format input tidak valid.");
 }
 
 $username = trim($username);
-if ($username === '' || $password === '') {
-    sendResponse(422, 'error', 'Nama pengguna dan kata sandi wajib diisi.');
+if ($username === "" || $password === "") {
+    sendResponse(422, "error", "Nama pengguna dan kata sandi wajib diisi.");
 }
 
 // 3. Cari akun berdasarkan username
@@ -45,50 +44,40 @@ $stmt->execute([$username]);
 
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-
 // 4. Validasi akun dan password
 if (
     !$user ||
-    !password_verify($password, $user['password_hash']) ||
-    !in_array($user['role'], ['admin', 'kasir'], true) ||
-    (int) $user['is_active'] !== 1
+    !password_verify($password, $user["password_hash"]) ||
+    !in_array($user["role"], ["admin", "kasir"], true) ||
+    (int) $user["is_active"] !== 1
 ) {
-    sendResponse(
-        401,
-        'error',
-        'Nama pengguna atau kata sandi tidak sesuai.'
-    );
+    sendResponse(401, "error", "Nama pengguna atau kata sandi tidak sesuai.");
 }
-
 
 // 5. Buat session login
 session_regenerate_id(true);
 
 $_SESSION = [
-    'user_id'         => (int) $user['id'],
-    'role'            => $user['role'],
-    'session_version' => (int) $user['session_version'],
-    'csrf_token'      => bin2hex(random_bytes(32))
+    "user_id" => (int) $user["id"],
+    "role" => $user["role"],
+    "session_version" => (int) $user["session_version"],
+    "csrf_token" => bin2hex(random_bytes(32)),
 ];
 
-
 // 6. Kirim response login berhasil
-sendResponse(200, 'success', 'Login berhasil.', [
-    'user' => [
-        'id'          => (int) $user['id'],
-        'name'        => $user['name'],
-        'username'    => $user['username'],
-        'email'       => $user['email'],
-        'role'        => $user['role'],
+sendResponse(200, "success", "Login berhasil.", [
+    "user" => [
+        "id" => (int) $user["id"],
+        "name" => $user["name"],
+        "username" => $user["username"],
+        "email" => $user["email"],
+        "role" => $user["role"],
 
-        'shift_id' => $user['shift_id'] !== null
-            ? (int) $user['shift_id']
-            : null,
+        "shift_id" =>
+            $user["shift_id"] !== null ? (int) $user["shift_id"] : null,
 
-        'must_change_password' =>
-            (bool) $user['must_change_password']
+        "must_change_password" => (bool) $user["must_change_password"],
     ],
 
-    'csrf_token' => $_SESSION['csrf_token']
-
+    "csrf_token" => $_SESSION["csrf_token"],
 ]);

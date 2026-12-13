@@ -1,26 +1,21 @@
 <?php
 
-require_once __DIR__ . '/../../bootstrap.php';
+require_once __DIR__ . "/../../bootstrap.php";
 
-requireMethod(['GET', 'POST']);
+requireMethod(["GET", "POST"]);
 
-$method = $_SERVER['REQUEST_METHOD'];
+$method = $_SERVER["REQUEST_METHOD"];
 
-$data = $method === 'GET'
-    ? $_GET
-    : getRequestData();
+$data = $method === "GET" ? $_GET : getRequestData();
 
-$token = $data['token'] ?? '';
+$token = $data["token"] ?? "";
 
 // 1. Validasi format token
-if (
-    !is_string($token) ||
-    !preg_match('/^[a-f0-9]{64}$/', $token)
-) {
-    sendResponse(400, 'error', 'Token tidak valid.');
+if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) {
+    sendResponse(400, "error", "Token tidak valid.");
 }
 
-$tokenHash = hash('sha256', $token);
+$tokenHash = hash("sha256", $token);
 
 // 2. Cari token yang masih berlaku
 $stmt = $pdo->prepare("
@@ -40,54 +35,46 @@ $reset = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$reset) {
     sendResponse(
         400,
-        'error',
-        'Link reset tidak valid atau sudah kedaluwarsa.'
+        "error",
+        "Link reset tidak valid atau sudah kedaluwarsa.",
     );
 }
 
 // 3. GET: validasi token saja
-if ($method === 'GET') {
-    sendResponse(200, 'success', 'Token valid.', [
-        'valid' => true
+if ($method === "GET") {
+    sendResponse(200, "success", "Token valid.", [
+        "valid" => true,
     ]);
 }
 
 // 4. POST: validasi password baru
-$password = $data['password'] ?? '';
-$confirmPassword = $data['confirm_password'] ?? '';
+$password = $data["password"] ?? "";
+$confirmPassword = $data["confirm_password"] ?? "";
 
-if (
-    !is_string($password) ||
-    !is_string($confirmPassword)
-) {
-    sendResponse(422, 'error', 'Format password tidak valid.');
+if (!is_string($password) || !is_string($confirmPassword)) {
+    sendResponse(422, "error", "Format password tidak valid.");
 }
 
-if (strlen($password) < 8 || strlen($password) > 72 ||
-    strpos($password, "\0") !== false) {
+if (
+    strlen($password) < 8 ||
+    strlen($password) > 72 ||
+    strpos($password, "\0") !== false
+) {
     sendResponse(
         422,
-        'error',
-        'Password harus terdiri dari 8 sampai 72 byte tanpa karakter null.'
+        "error",
+        "Password harus terdiri dari 8 sampai 72 byte tanpa karakter null.",
     );
 }
 
 if ($password !== $confirmPassword) {
-    sendResponse(
-        422,
-        'error',
-        'Konfirmasi password tidak sesuai.'
-    );
+    sendResponse(422, "error", "Konfirmasi password tidak sesuai.");
 }
 
 // 5. Hash password baru
-$passwordHash = password_hash(
-    $password,
-    PASSWORD_DEFAULT
-);
+$passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
 try {
-
     $pdo->beginTransaction();
 
     // 6. Kunci akun pengguna
@@ -98,11 +85,11 @@ try {
         FOR UPDATE
     ");
 
-    $stmt->execute([$reset['user_id']]);
+    $stmt->execute([$reset["user_id"]]);
 
     if (!$stmt->fetch()) {
         $pdo->rollBack();
-        sendResponse(400, 'error', 'Akun tidak valid.');
+        sendResponse(400, "error", "Akun tidak valid.");
     }
 
     // 7. Validasi ulang dan gunakan token
@@ -114,16 +101,12 @@ try {
         AND expires_at > NOW()
     ");
 
-    $stmt->execute([$reset['id']]);
+    $stmt->execute([$reset["id"]]);
 
     if ($stmt->rowCount() !== 1) {
         $pdo->rollBack();
 
-        sendResponse(
-            400,
-            'error',
-            'Token sudah digunakan atau kedaluwarsa.'
-        );
+        sendResponse(400, "error", "Token sudah digunakan atau kedaluwarsa.");
     }
 
     // 8. Update password dan cabut session lama
@@ -135,10 +118,7 @@ try {
         WHERE id = ?
     ");
 
-    $stmt->execute([
-        $passwordHash,
-        $reset['user_id']
-    ]);
+    $stmt->execute([$passwordHash, $reset["user_id"]]);
 
     // 9. Nonaktifkan seluruh token milik pengguna
     $stmt = $pdo->prepare("
@@ -148,28 +128,21 @@ try {
         AND used_at IS NULL
     ");
 
-    $stmt->execute([$reset['user_id']]);
+    $stmt->execute([$reset["user_id"]]);
 
     $pdo->commit();
 
     sendResponse(
         200,
-        'success',
-        'Password berhasil direset. Silakan login kembali.'
+        "success",
+        "Password berhasil direset. Silakan login kembali.",
     );
-
 } catch (Throwable $e) {
-
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
 
-    error_log('Reset password process failed.');
+    error_log("Reset password process failed.");
 
-    sendResponse(
-        500,
-        'error',
-        'Terjadi kesalahan saat mereset password.'
-    );
-
+    sendResponse(500, "error", "Terjadi kesalahan saat mereset password.");
 }
