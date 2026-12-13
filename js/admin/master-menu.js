@@ -269,7 +269,7 @@
     if (!menu) loadIngredients();
     $("menu-dialog-title").textContent = menu ? "Edit menu" : "Tambah menu";
     $("menu-code").value = menu?.kode_menu ?? ""; $("menu-code").readOnly = !!menu;
-    $("menu-active-field").hidden = !menu; $("menu-active").checked = menu?.is_active ?? true; $("menu-favorite").checked = menu?.is_favorit ?? false;
+    $("menu-favorite").checked = menu?.is_favorit ?? false;
     $("menu-name").value = menu?.nama_menu ?? ""; $("menu-type").value = menu?.kategori ?? "Coffee";
     $("menu-price").value = menu ? new Intl.NumberFormat("id-ID").format(menu.harga) : "";
     showPreview(photoURL(menu?.foto)); $("menu-photo-error").textContent = "";
@@ -348,7 +348,6 @@
     if (menuState.editing === null && !/^[A-Za-z0-9-]{1,20}$/.test(kode_menu)) { $("menu-form-message").textContent = "Kode menu wajib diisi, maksimal 20 huruf, angka, atau tanda hubung."; return; }
     const body = new FormData();
     if (menuState.editing === null) body.append("kode_menu", kode_menu);
-    else body.append("is_active", $("menu-active").checked ? "1" : "0");
     body.append("is_favorit", $("menu-favorite").checked ? "1" : "0");
     body.append("nama_menu", nama_menu); body.append("kategori", $("menu-type").value); body.append("harga", String(harga));
     if (menuState.editing !== null) body.append("id", String(menuState.editing));
