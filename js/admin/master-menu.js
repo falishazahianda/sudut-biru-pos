@@ -99,8 +99,8 @@
       info.append(name, code); item.append(photo, info); first.append(item);
       row.insertCell().textContent = menu.kategori; row.insertCell().textContent = money(menu.harga);
       const actions = document.createElement("div"); actions.className = "menu-actions";
-      [ ["Edit", "menu-edit", () => openMenu(menu)], ["Nonaktifkan", "menu-delete", () => openDelete(menu)], ["Hapus", "menu-delete", () => openDelete(menu, true)] ].forEach(([label, className, handler]) => {
-        const button = document.createElement("button"); button.type = "button"; button.className = className; button.textContent = label; button.setAttribute("aria-label", `${label} ${menu.nama_menu}`); button.disabled = label === "Nonaktifkan" && !menu.is_active; button.addEventListener("click", handler); actions.append(button);
+      [ ["Edit", "menu-edit", () => openMenu(menu)], [menu.is_active ? "Nonaktifkan" : "Aktifkan", menu.is_active ? "menu-delete" : "menu-activate", () => openDelete(menu)], ["Hapus", "menu-delete", () => openDelete(menu, true)] ].forEach(([label, className, handler]) => {
+        const button = document.createElement("button"); button.type = "button"; button.className = className; button.textContent = label; button.setAttribute("aria-label", `${label} ${menu.nama_menu}`); button.addEventListener("click", handler); actions.append(button);
       }); row.insertCell().append(actions);
     });
   }
@@ -304,10 +304,15 @@
     if (menuState.busy) return;
     menuState.deleting = menu.id;
     menuState.permanent = permanent;
-    $("delete-title").textContent = permanent ? "Hapus menu permanen?" : "Nonaktifkan menu?";
-    $("confirm-delete").textContent = permanent ? "Hapus permanen" : "Nonaktifkan";
-    $("delete-note").textContent = permanent ? "Menu dan resep akan dihapus. Menu yang pernah dipesan hanya bisa dinonaktifkan." : "Menu bisa diaktifkan kembali lewat Edit.";
-    $("delete-description").textContent = permanent ? `Hapus “${menu.nama_menu}”?` : `Nonaktifkan “${menu.nama_menu}”? Menu tidak akan muncul di POS Kasir; riwayat transaksi tetap tersimpan.`;
+    menuState.nextActive = !menu.is_active;
+    const action = menu.is_active ? "Nonaktifkan" : "Aktifkan";
+    const activate = !permanent && menuState.nextActive;
+    $("confirm-delete").classList.toggle("btn-success", activate);
+    $("confirm-delete").classList.toggle("btn-danger", !activate);
+    $("delete-title").textContent = permanent ? "Hapus menu permanen?" : action + " menu?";
+    $("confirm-delete").textContent = permanent ? "Hapus permanen" : action;
+    $("delete-note").textContent = permanent ? "Menu dan resep akan dihapus. Menu yang pernah dipesan hanya bisa dinonaktifkan." : "Status menu bisa diubah kembali di Master menu.";
+    $("delete-description").textContent = permanent ? `Hapus “${menu.nama_menu}”?` : activate ? `Aktifkan “${menu.nama_menu}” agar kembali muncul di POS Kasir?` : `Nonaktifkan “${menu.nama_menu}”? Menu tidak akan muncul di POS Kasir; riwayat transaksi tetap tersimpan.`;
     $("delete-message").textContent = ""; $("delete-dialog").showModal(); $("cancel-delete").focus();
   }
   async function mutateMenu(path, body, dialog, message, method = "POST") {
@@ -371,7 +376,7 @@
     if (menuState.permanent) {
       mutateMenu(MENU_API.remove, { id: menuState.deleting }, "delete-dialog", "delete-message", "DELETE");
     } else {
-      mutateMenu(MENU_API.update, { id: menuState.deleting, is_active: 0 }, "delete-dialog", "delete-message", "POST");
+      mutateMenu(MENU_API.update, { id: menuState.deleting, is_active: Number(menuState.nextActive) }, "delete-dialog", "delete-message", "POST");
     } });
   $("cancel-menu").addEventListener("click", () => $("menu-dialog").close());
   $("cancel-delete").addEventListener("click", () => $("delete-dialog").close());

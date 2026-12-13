@@ -40,8 +40,8 @@ function render(rows) {
   for(const staff of rows) {
     const row=$("staff-rows").insertRow(); [staff.username,staff.name,"Kasir",staff.is_active?"Aktif":"Nonaktif"].forEach(value=>row.insertCell().textContent=value);
     const actions=row.insertCell();
-    for(const [label,handler] of [["Edit",()=>openEdit(staff)],["Reset sandi",()=>openReset(staff)],[staff.is_active?"Nonaktifkan":"Aktifkan",()=>openStatus(staff)]]) {
-      const style=label==="Edit"?"staff-edit":label==="Reset sandi"?"staff-reset-btn":label==="Nonaktifkan"?"staff-delete":"staff-activate";
+    for(const [label,handler] of [["Edit",()=>openEdit(staff)],[staff.is_active?"Nonaktifkan":"Aktifkan",()=>openStatus(staff)]]) {
+      const style=label==="Edit"?"staff-edit":label==="Nonaktifkan"?"staff-delete":"staff-activate";
       const button=node("button",label,`staff-action-btn ${style}`); button.type="button"; button.onclick=()=>{if(!busy)handler();}; actions.append(button);
     }
   }
