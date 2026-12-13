@@ -10,7 +10,7 @@
   const unit = item => item.satuan === "g" ? "gram" : item.satuan;
   const status = item => item.stok <= 0 ? ["Habis", "stock-empty"] : item.stok <= item.minimum_stok ? ["Kritis", "stock-low"] : ["Tersedia", "stock-ok"];
   function clock() { const now = new Date(); $("today-text").textContent = `${date.format(now)} · ${time.format(now)} WIB`; }
-  function deny(message) { state.stopped = true; state.user = null; $("admin-app").hidden = true; $("session-panel").hidden = false; $("session-message").textContent = message; $("retry-session").hidden = true; }
+  function deny(message) { state.stopped = true; state.user = null; $("admin-app").hidden = true; $("session-panel").hidden = false; $("session-login").hidden = false; $("session-message").textContent = message; $("retry-session").hidden = true; }
   async function request(path, options = {}) {
     const response = await fetch(API_BASE_URL + path, { credentials: "include", cache: "no-store", ...options });
     if (response.status === 401 || response.status === 403) { deny("Sesi berakhir atau akses Admin ditolak."); if (response.status === 401) location.replace("../login.html"); throw new Error("Silakan login kembali sebagai Admin."); }
@@ -136,6 +136,11 @@
   });
   async function refresh(manual = false) {
     if (state.busy || state.stopped || document.hidden) return;
+    if (!state.user) {
+      $("session-message").textContent = "Memeriksa sesi Admin…";
+      $("retry-session").hidden = true;
+      $("session-login").hidden = true;
+    }
     if (manual) state.missing = false;
     clearTimeout(state.timer); state.controller?.abort(); const version = ++state.version, controller = new AbortController(); state.controller = controller;
     const timeout = setTimeout(() => controller.abort(), 12000); $("stock-refresh").disabled = true;
@@ -161,7 +166,7 @@
     } catch (error) {
       if (version !== state.version || (controller.signal.aborted && document.hidden)) return;
       const message = error.name === "AbortError" ? "Server belum merespons." : error.message;
-      if (!state.user) { $("session-message").textContent = message; $("retry-session").hidden = state.stopped; }
+      if (!state.user) { $("session-message").textContent = message; $("retry-session").hidden = state.stopped; $("session-login").hidden = false; }
       else $("stock-sync").textContent = message + (state.last ? ` Menampilkan data terakhir ${time.format(state.last)} WIB.` : " Data belum tersedia.") + (state.missing ? " Klik Perbarui setelah API siap." : "");
     } finally { clearTimeout(timeout); if (version === state.version) { $("stock-refresh").disabled = false; if (!state.stopped && !document.hidden) state.timer = setTimeout(() => refresh(), 5000); } }
   }

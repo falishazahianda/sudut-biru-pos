@@ -26,7 +26,7 @@
     $("report-empty").hidden = true;
   }
   function selectMonth(value) { if (!validMonth(value)) { $("report-month").value = state.month; return; } state.month = value; state.followCurrent = value === todayWIB().slice(0,7); $("report-month").value = value; clearReport(); $("report-sync").textContent = "Memuat laporan bulan pilihan…"; if (state.user) refresh(); }
-  function deny() { state.stopped = true; state.user = null; $("admin-app").hidden = true; $("session-panel").hidden = false; $("retry-session").hidden = true; $("session-message").textContent = "Sesi berakhir atau akses Admin ditolak. Silakan login kembali."; }
+  function deny() { state.stopped = true; state.user = null; $("admin-app").hidden = true; $("session-panel").hidden = false; $("session-login").hidden = false; $("retry-session").hidden = true; $("session-message").textContent = "Sesi berakhir atau akses Admin ditolak. Silakan login kembali."; }
   async function request(path, options = {}) {
     const response = await fetch(API_BASE_URL + path, { credentials: "include", cache: "no-store", ...options });
     if (response.status === 401 || response.status === 403) { deny(); if (response.status === 401) location.replace("../login.html"); throw new Error("Akses Admin diperlukan."); }
@@ -63,6 +63,11 @@
   }
   async function refresh(manual = false) {
     if (state.stopped || document.hidden || state.printing) return; if (manual) state.missing = false;
+    if (!state.user) {
+      $("session-message").textContent = "Memeriksa sesi Admin…";
+      $("retry-session").hidden = true;
+      $("session-login").hidden = true;
+    }
     clearTimeout(state.timer); state.controller?.abort();
     const month = state.month, version = ++state.version, controller = new AbortController(); state.controller = controller;
     const timeout = setTimeout(()=>controller.abort(),12000); $("report-refresh").disabled = true; $("export-report").disabled = true;
@@ -77,7 +82,7 @@
     } catch(error) {
       if (version !== state.version || (controller.signal.aborted && document.hidden)) return; state.fresh=false;
       const message=error.name === "AbortError" ? "Server belum merespons." : error.message;
-      if (!state.user) { $("session-message").textContent=message;$("retry-session").hidden=state.stopped; }
+      if (!state.user) { $("session-message").textContent=message;$("retry-session").hidden=state.stopped; $("session-login").hidden = false; }
       else $("report-sync").textContent=message+(state.last?` Menampilkan data terakhir ${time.format(state.last)} WIB. Ekspor menunggu pembaruan berhasil.`:" Data belum tersedia.")+(state.missing?" Klik Perbarui setelah API siap.":"");
     } finally { clearTimeout(timeout); if(version===state.version){ $("report-refresh").disabled=false;$("export-report").disabled=!state.fresh||!state.data||state.stopped;if(!state.stopped&&!document.hidden&&!state.printing)state.timer=setTimeout(()=>refresh(),5000); } }
   }

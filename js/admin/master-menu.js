@@ -11,7 +11,7 @@
     if (response.status === 401 || response.status === 403) {
       state.stopped = true; state.user = null;
       document.querySelectorAll("dialog[open]").forEach(dialog => dialog.close());
-      $("admin-app").hidden = true; $("session-panel").hidden = false;
+      $("admin-app").hidden = true; $("session-panel").hidden = false; $("session-login").hidden = false;
       if (response.status === 401) location.replace("../login.html");
       throw new Error("Sesi berakhir atau akses Admin ditolak. Silakan login kembali.");
     }
@@ -24,13 +24,18 @@
   async function refresh() {
     clearTimeout(state.timer); state.controller?.abort();
     if (state.stopped || document.hidden || menuState.busy) return;
+    if (!state.user) {
+      $("session-message").textContent = "Memeriksa sesi Admin…";
+      $("retry-session").hidden = true;
+      $("session-login").hidden = true;
+    }
     const controller = new AbortController(), version = ++state.version; state.controller = controller;
     const timeout = setTimeout(() => controller.abort(), 12000);
     if ($("menu-refresh")) $("menu-refresh").disabled = true;
     try {
       const session = await request("/auth/check-session.php", { signal: controller.signal });
       if (version !== state.version) return;
-      if (session?.user?.role !== "admin" || [true, 1, "1"].includes(session.user.must_change_password)) { state.user = null; state.stopped = true; $("admin-app").hidden = true; $("session-panel").hidden = false; throw new Error("Akses Admin dan perubahan sandi awal diperlukan."); }
+      if (session?.user?.role !== "admin" || [true, 1, "1"].includes(session.user.must_change_password)) { state.user = null; state.stopped = true; $("admin-app").hidden = true; $("session-panel").hidden = false; $("session-login").hidden = false; throw new Error("Akses Admin dan perubahan sandi awal diperlukan."); }
       state.user = session.user; state.csrf = session.csrf_token;
       $("admin-name").textContent = session.user.name || session.user.username;
       $("session-panel").hidden = true; $("admin-app").hidden = false;
@@ -38,7 +43,7 @@
     } catch (error) {
       if (version !== state.version || (controller.signal.aborted && document.hidden)) return;
       const message = error.name === "AbortError" ? "Server belum merespons. Coba kembali." : error.message;
-      if (!state.user) { $("session-message").textContent = message; $("retry-session").hidden = state.stopped; }
+      if (!state.user) { $("session-message").textContent = message; $("retry-session").hidden = state.stopped; $("session-login").hidden = false; }
       else if ($("menu-status")) $("menu-status").textContent = `${message}${menuState.last ? ` Menampilkan data terakhir ${timeFormat.format(menuState.last)} WIB.` : " Daftar belum tersedia."}`;
     } finally {
       clearTimeout(timeout);

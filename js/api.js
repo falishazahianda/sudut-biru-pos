@@ -30,9 +30,17 @@ window.POS = (() => {
     const name=$('nama-pengguna')||$('admin-name'); if(name)name.textContent=user.name||user.username;
     if($('session-panel'))$('session-panel').hidden=true;
     if($('workspace'))$('workspace').hidden=false;if($('admin-app'))$('admin-app').hidden=false;
-    return user;
-  }
-  function fatal(error) {conceal();const el=$('session-status')||$('session-message');if(el)el.textContent=error.message;const retry=$('retry-session');if(retry)retry.hidden=false;}
+    return user; }
+
+  function fatal(error) {conceal(); const status = $('session-status') || $('session-message');
+  if (status) status.textContent = error.message;
+  const actions = $('session-actions');
+  if (actions) actions.hidden = false;
+  const retry = $('retry-session');
+  if (retry) retry.hidden = false; 
+  const login = $('session-login');
+  if (login) login.hidden = false;}
+
   function clock() { const value=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());document.querySelectorAll('.topbar-date,#today-text').forEach(el=>el.textContent=value); }
   function imageURL(path) {if(!path)return '';try{const u=new URL(path,API_BASE_URL.replace(/\/api\/?$/,'')+'/');return ['http:','https:'].includes(u.protocol)?u.href:'';}catch{return '';}}
   function node(tag,text,className='') {const el=document.createElement(tag);if(text!==undefined)el.textContent=text;el.className=className;return el;}

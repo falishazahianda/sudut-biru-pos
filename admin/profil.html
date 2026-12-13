@@ -13,7 +13,11 @@
   <script src="../js/admin/profil.js?v=3" defer></script>
 </head>
 <body class="pa-page">
-  <section id="session-panel" class="container py-5"><p id="session-message" role="status">Memeriksa sesi Admin…</p><button id="retry-session" type="button" class="btn btn-primary" hidden>Coba lagi</button><a href="../login.html" class="btn btn-link">Ke Login</a></section>
+  <div id="session-panel" class="container py-5">
+  <p id="session-message" role="status">Memeriksa sesi Admin…</p>
+  <button id="retry-session" type="button" class="btn btn-primary" hidden>Coba lagi</button>
+  <a id="session-login" href="../login.html" hidden>Ke halaman Login</a>
+</div>
   <div id="admin-app" class="pa-layout" hidden>
     <aside class="pa-sidebar">
       <img class="pa-logo" src="../assets/img/Logo%20plate.svg" alt="Sudut Biru" width="152" height="26">

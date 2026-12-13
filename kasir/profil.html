@@ -18,12 +18,9 @@
   <script src="../js/kasir/profil.js?v=8" defer></script>
 </head>
 <body class="kasir-page profil-page">
-  <section id="session-panel" class="container py-5">
-    <p id="session-status" role="status" aria-live="polite">Memeriksa sesi…</p>
-    <button type="button" id="retry-session" class="btn btn-primary">Coba lagi</button>
-    <a href="../login.html" class="btn btn-link">Ke Login</a>
-  </section>
-  <div id="workspace" class="kasir-layout" hidden>
+  <section id="session-panel" class="container py-5"><p id="session-status" role="status">Memeriksa sesi…</p><div id="session-actions" hidden><button id="retry-session" type="button" class="btn btn-primary">Coba lagi</button>
+    <a href="../login.html" class="btn btn-link">Ke Login</a></div></section>
+    <div id="workspace" class="kasir-layout" hidden>
     <aside class="sidebar">
       <img class="sidebar-logo" src="../assets/img/Logo%20plate.svg" alt="Sudut Biru">
       <span class="workspace-tag">KASIR WORKSPACE</span>

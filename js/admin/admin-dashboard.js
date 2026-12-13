@@ -58,7 +58,7 @@
       throw new Error("Sesi berakhir. Silakan login kembali.");
     }
     if (response.status === 403) {
-      state.stopped = true; state.user = null; $("admin-app").hidden = true; $("session-panel").hidden = false;
+      state.stopped = true; state.user = null; $("admin-app").hidden = true; $("session-panel").hidden = false; $("session-login").hidden = false;
       throw new Error("Akses Admin ditolak.");
     }
     if (response.status === 404) throw new Error("Endpoint dashboard tidak ditemukan (404): periksa URL backend.");
@@ -133,6 +133,11 @@
   async function refresh() {
     clearTimeout(state.timer); state.controller?.abort();
     if (state.stopped || document.hidden) return;
+    if (!state.user) {
+      $("session-message").textContent = "Memeriksa sesi Admin…";
+      $("retry-session").hidden = true;
+      $("session-login").hidden = true;
+    }
     const version = ++state.version, day = state.date, controller = new AbortController(); state.controller = controller;
     const timeout = setTimeout(() => controller.abort(), 12000);
     $("refresh").disabled = true;
@@ -140,7 +145,7 @@
       const session = await request("/auth/check-session.php", { signal: controller.signal });
       if (version !== state.version) return;
       if (session?.user?.role !== "admin" || [true, 1, "1"].includes(session.user.must_change_password)) {
-        state.user = null; state.stopped = true; $("admin-app").hidden = true; $("session-panel").hidden = false;
+        state.user = null; state.stopped = true; $("admin-app").hidden = true; $("session-panel").hidden = false; $("session-login").hidden = false;
         throw new Error("Akun harus memiliki akses Admin dan menyelesaikan perubahan sandi awal.");
       }
       state.user = session.user; state.csrf = session.csrf_token;
@@ -154,7 +159,7 @@
     } catch (error) {
       if (version !== state.version || (controller.signal.aborted && document.hidden)) return;
       const message = error.name === "AbortError" ? "Server belum merespons. Akan dicoba kembali." : error.message;
-      if (!state.user) { $("session-message").textContent = message; $("retry-session").hidden = state.stopped; }
+      if (!state.user) { $("session-message").textContent = message; $("retry-session").hidden = state.stopped; $("session-login").hidden = false; }
       else $("sync-status").textContent = `${message}${state.last ? ` Menampilkan data terakhir ${timeFormat.format(state.last)} WIB.` : " Angka belum tersedia."}`;
     } finally {
       clearTimeout(timeout);
